@@ -111,7 +111,7 @@ export class EnhancedPDFExtractor {
   }
 
   /**
-   * Determine which pages to process based on options
+   * Determine which pages to process based on options - COMPREHENSIVE MODE for watershed docs
    */
   private static determinePagesToProcess(
     totalPages: number,
@@ -122,28 +122,33 @@ export class EnhancedPDFExtractor {
       return specificPages.filter(page => page >= 1 && page <= totalPages);
     }
 
-    if (maxPages && maxPages < totalPages) {
-      // For large documents, prioritize first pages, middle section, and last pages
-      const pages = [];
-      const firstPages = Math.min(3, maxPages / 3);
-      const lastPages = Math.min(2, maxPages / 4);
-      const middlePages = maxPages - firstPages - lastPages;
+    // For watershed documents, we need ALL content for accurate extraction
+    // Only limit pages for extremely large documents (>100 pages)
+    if (maxPages && maxPages < totalPages && totalPages > 100) {
+      console.log(`⚠️ Large document (${totalPages} pages) - sampling strategy applied`);
 
-      // First pages
+      // More comprehensive sampling for large documents
+      const pages = [];
+      const firstPages = Math.min(10, Math.floor(maxPages * 0.4)); // 40% from beginning
+      const middlePages = Math.min(10, Math.floor(maxPages * 0.4)); // 40% from middle
+      const lastPages = Math.min(5, maxPages - firstPages - middlePages); // 20% from end
+
+      // First pages (critical for goals and overview)
       for (let i = 1; i <= firstPages; i++) {
         pages.push(i);
       }
 
-      // Middle pages (spread across the document)
+      // Middle pages (implementation and BMPs are often here)
       if (middlePages > 0) {
-        const middleStart = Math.floor(totalPages / 3);
-        const increment = Math.floor((totalPages - middleStart) / middlePages);
+        const middleStart = Math.floor(totalPages * 0.25);
+        const middleEnd = Math.floor(totalPages * 0.75);
+        const increment = Math.floor((middleEnd - middleStart) / middlePages);
         for (let i = 0; i < middlePages; i++) {
-          pages.push(middleStart + (i * increment));
+          pages.push(Math.min(totalPages, middleStart + (i * increment)));
         }
       }
 
-      // Last pages
+      // Last pages (monitoring and appendices)
       for (let i = Math.max(1, totalPages - lastPages + 1); i <= totalPages; i++) {
         if (!pages.includes(i)) {
           pages.push(i);
@@ -153,7 +158,8 @@ export class EnhancedPDFExtractor {
       return pages.sort((a, b) => a - b);
     }
 
-    // Process all pages
+    // Process ALL pages for comprehensive extraction (this is the key change!)
+    console.log(`📄 Processing ALL ${totalPages} pages for comprehensive watershed data extraction`);
     return Array.from({ length: totalPages }, (_, i) => i + 1);
   }
 
@@ -264,10 +270,13 @@ export class EnhancedPDFExtractor {
   }
 
   /**
-   * Enhanced text preprocessing with better structure preservation
+   * Enhanced text preprocessing with NUMERICAL DATA PRESERVATION for watershed docs
    */
   private static enhancedPreprocessText(rawText: string): string {
     let processed = rawText;
+
+    // CRITICAL: Preserve numerical data patterns first
+    processed = this.preserveNumericalData(processed);
 
     // Preserve paragraph structure while cleaning
     processed = processed.replace(/[ \t]+/g, ' '); // Multiple spaces/tabs to single space
@@ -284,6 +293,9 @@ export class EnhancedPDFExtractor {
 
     // Enhance numbered list detection
     processed = processed.replace(/^[\s]*(\d+)[\.\)]\s*/gm, '$1. ');
+
+    // Preserve table-like structures (important for watershed data)
+    processed = this.preserveTableStructures(processed);
 
     // Preserve section headers (all caps lines that aren't too long)
     const lines = processed.split('\n');
@@ -305,6 +317,61 @@ export class EnhancedPDFExtractor {
     processed = processed.trim();
 
     return processed;
+  }
+
+  /**
+   * Preserve numerical data patterns critical for watershed analysis
+   */
+  private static preserveNumericalData(text: string): string {
+    let processed = text;
+
+    // Preserve percentage values (critical for watershed targets)
+    processed = processed.replace(/(\d+(?:\.\d+)?)\s*%/g, ' $1% ');
+
+    // Preserve dollar amounts (cost data)
+    processed = processed.replace(/\$\s*(\d+(?:,\d+)*(?:\.\d+)?)/g, ' $$$1 ');
+
+    // Preserve acreage data
+    processed = processed.replace(/(\d+(?:,\d+)*(?:\.\d+)?)\s*(acres?|ac\.?)/gi, ' $1 $2 ');
+
+    // Preserve measurement units
+    processed = processed.replace(/(\d+(?:\.\d+)?)\s*(mg\/L|ppm|cfs|tons?|lbs?|feet|ft\.?|miles?|mi\.?)/gi, ' $1 $2 ');
+
+    // Preserve year ranges and deadlines
+    processed = processed.replace(/(\d{4})\s*[-–—]\s*(\d{4})/g, ' $1-$2 ');
+    processed = processed.replace(/(by\s+)(\d{4})/gi, ' $1$2 ');
+
+    // Preserve numbered lists with values (e.g., "1. Install 45 BMPs")
+    processed = processed.replace(/(\d+)\.\s+(\w+\s+)(\d+(?:,\d+)*(?:\.\d+)?)/g, '$1. $2$3');
+
+    return processed;
+  }
+
+  /**
+   * Preserve table-like structures often found in watershed documents
+   */
+  private static preserveTableStructures(text: string): string {
+    const lines = text.split('\n');
+    const preservedLines = lines.map(line => {
+      // If line has multiple numbers separated by spaces/tabs, likely a table row
+      const numberMatches = line.match(/\d+(?:\.\d+)?/g);
+      if (numberMatches && numberMatches.length >= 3) {
+        // Add table markers to help AI identify tabular data
+        return `[TABLE_ROW] ${line.trim()} [/TABLE_ROW]`;
+      }
+
+      // Preserve lines that look like headers with consistent formatting
+      if (line.trim().length > 20 && /^[A-Za-z\s\-:]+$/.test(line.trim())) {
+        const trimmed = line.trim();
+        if (trimmed.includes('  ') || trimmed.includes('\t')) {
+          return `[TABLE_HEADER] ${trimmed} [/TABLE_HEADER]`;
+        }
+      }
+
+      return line;
+    });
+
+    return preservedLines.join('\n');
   }
 
   /**

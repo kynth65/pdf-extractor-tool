@@ -4,6 +4,10 @@ import {
   WatershedGoal,
   BestManagementPractice,
   QuantitativeData,
+  ImplementationActivity,
+  MonitoringMetric,
+  OutreachActivity,
+  GeographicArea,
   ExtractionMetadata,
   QualityFlag,
   BMPCategory,
@@ -47,14 +51,14 @@ export class AIProcessor {
     console.log("📄 Number of pages:", pageTexts?.length || 0);
 
     try {
-      // Use page-aware extraction for better results
-      const relevantText = this.selectRelevantPages(text, pageTexts);
-      console.log("✅ AI PROCESSOR - Relevant text selected, length:", relevantText.length);
-      console.log("📝 First 500 chars of relevant text:", relevantText.substring(0, 500));
+      // Use comprehensive document processing for complete extraction
+      const processedText = this.prepareComprehensiveText(text, pageTexts);
+      console.log("✅ AI PROCESSOR - Document prepared for comprehensive analysis, length:", processedText.length);
+      console.log("📝 First 500 chars of processed text:", processedText.substring(0, 500));
 
       // Use the WORKING AI function that generates summary (extend it to extract data too)
       console.log("🔄 AI PROCESSOR - Using the working combined approach...");
-      const combinedResult = await this.generateSummaryAndExtractData(relevantText);
+      const combinedResult = await this.generateSummaryAndExtractData(processedText);
       console.log("✅ AI PROCESSOR - Combined AI call completed");
       console.log(`📊 Results: ${combinedResult.goals.length} goals, ${combinedResult.bmps.length} BMPs, ${combinedResult.quantData.length} quantitative data`);
 
@@ -63,11 +67,16 @@ export class AIProcessor {
       const quantDataResult = combinedResult.quantData;
       const summary = combinedResult.summary;
 
-      // Validate and assess quality
+      // Validate and assess quality with comprehensive checks
       const qualityFlags = this.assessExtractionQuality(
         goalsResult,
         bmpsResult,
-        quantDataResult
+        quantDataResult,
+        combinedResult.implementation,
+        combinedResult.monitoring,
+        combinedResult.outreach,
+        combinedResult.geographicAreas,
+        processedText
       );
 
       // Calculate overall confidence
@@ -93,6 +102,10 @@ export class AIProcessor {
         goals: goalsResult,
         bmps: bmpsResult,
         quantitativeData: quantDataResult,
+        implementation: combinedResult.implementation,
+        monitoring: combinedResult.monitoring,
+        outreach: combinedResult.outreach,
+        geographicAreas: combinedResult.geographicAreas,
         documentSummary: summary,
         extractionMetadata: metadata,
       };
@@ -105,569 +118,7 @@ export class AIProcessor {
     }
   }
 
-  /**
-   * Extract all watershed data in a single comprehensive call
-   */
-  private async extractAllWatershedData(
-    text: string
-  ): Promise<{
-    goals: WatershedGoal[];
-    bmps: BestManagementPractice[];
-    quantData: QuantitativeData[];
-  }> {
-    console.log("🎯 UNIFIED EXTRACTION - Starting comprehensive extraction");
 
-    const prompt = `Extract watershed management data from this document. Return ONLY valid JSON.
-
-From this document, extract:
-
-1. GOALS - specific objectives like:
-   - "Reduce sediment loading by 65%"
-   - "Achieve 80% reduction in phosphorus loads"
-   - "Implement conservation practices on 2,400 acres"
-
-2. BMPS - conservation practices like:
-   - "Cover crops"
-   - "Conservation tillage"
-   - "Riparian buffers"
-   - "Structural BMPs"
-
-3. QUANTITATIVE DATA - specific numbers like:
-   - "65%" (reduction target)
-   - "2,400 acres" (area)
-   - "45 BMPs" (count)
-
-Return this exact JSON structure:
-{
-  "goals": [
-    {
-      "text": "exact goal statement",
-      "category": "water_quality",
-      "confidence": 0.9,
-      "sourceLocation": "document"
-    }
-  ],
-  "bmps": [
-    {
-      "name": "practice name",
-      "description": "brief description",
-      "category": "agricultural",
-      "confidence": 0.8,
-      "sourceLocation": "document"
-    }
-  ],
-  "quantData": [
-    {
-      "value": 65,
-      "unit": "percent",
-      "context": "reduce sediment loading by 65%",
-      "type": "reduction_target",
-      "confidence": 0.9
-    }
-  ]
-}
-
-Categories for goals: water_quality, nutrient_management, erosion, habitat, other
-Categories for BMPs: agricultural, structural, management, vegetative, other
-Types for quantData: reduction_target, cost, area, timeline, other
-
-Document text:
-${text.substring(0, 8000)}`;
-
-    try {
-      console.log("🔗 UNIFIED EXTRACTION - Making OpenAI API call...");
-      const completion = await this.openai.chat.completions.create({
-        model: this.model,
-        temperature: this.temperature,
-        max_tokens: this.maxTokens,
-        messages: [
-          {
-            role: "system",
-            content: "You are a watershed management specialist. Extract specific goals, BMPs, and quantitative data. Return only valid JSON in the exact format requested."
-          },
-          {
-            role: "user",
-            content: prompt,
-          },
-        ],
-      });
-
-      console.log("✅ UNIFIED EXTRACTION - OpenAI API call successful");
-      const response = completion.choices[0]?.message?.content;
-      console.log("📝 UNIFIED EXTRACTION - Raw response:", response?.substring(0, 1000));
-
-      if (!response) {
-        console.error("❌ UNIFIED EXTRACTION - No response from AI model");
-        return { goals: [], bmps: [], quantData: [] };
-      }
-
-      return this.parseUnifiedResponse(response);
-    } catch (error) {
-      console.error("❌ UNIFIED EXTRACTION - Error:", error);
-      return { goals: [], bmps: [], quantData: [] };
-    }
-  }
-
-  /**
-   * Parse unified extraction response
-   */
-  private parseUnifiedResponse(response: string): {
-    goals: WatershedGoal[];
-    bmps: BestManagementPractice[];
-    quantData: QuantitativeData[];
-  } {
-    console.log("🔍 UNIFIED PARSING - Starting to parse response");
-    console.log("📄 UNIFIED PARSING - Full response:", response);
-
-    try {
-      const parsed = JSON.parse(response);
-      console.log("✅ UNIFIED PARSING - JSON parsing successful");
-
-      const goals: WatershedGoal[] = [];
-      const bmps: BestManagementPractice[] = [];
-      const quantData: QuantitativeData[] = [];
-
-      // Parse goals
-      if (parsed.goals && Array.isArray(parsed.goals)) {
-        console.log(`🎯 UNIFIED PARSING - Processing ${parsed.goals.length} goals`);
-        for (const item of parsed.goals) {
-          if (item.text && item.category) {
-            goals.push({
-              id: `goal_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-              text: item.text,
-              category: item.category,
-              confidence: Math.min(1, Math.max(0, item.confidence || 0.8)),
-              sourceLocation: item.sourceLocation || "document",
-              priority: null,
-              completionStatus: null,
-              targetDate: null,
-              quantitativeData: this.extractQuantitativeFromText(item.text),
-            });
-            console.log("✅ UNIFIED PARSING - Added goal:", item.text);
-          }
-        }
-      }
-
-      // Parse BMPs
-      if (parsed.bmps && Array.isArray(parsed.bmps)) {
-        console.log(`🌱 UNIFIED PARSING - Processing ${parsed.bmps.length} BMPs`);
-        for (const item of parsed.bmps) {
-          if (item.name && item.category) {
-            bmps.push({
-              id: `bmp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-              name: item.name,
-              description: item.description || item.name,
-              category: item.category as BMPCategory,
-              type: 'other',
-              implementation: {},
-              effectiveness: undefined,
-              confidence: Math.min(1, Math.max(0, item.confidence || 0.8)),
-              sourceLocation: item.sourceLocation || "document",
-            });
-            console.log("✅ UNIFIED PARSING - Added BMP:", item.name);
-          }
-        }
-      }
-
-      // Parse quantitative data
-      if (parsed.quantData && Array.isArray(parsed.quantData)) {
-        console.log(`📊 UNIFIED PARSING - Processing ${parsed.quantData.length} quantitative items`);
-        for (const item of parsed.quantData) {
-          if (item.value !== undefined && item.unit && item.context) {
-            quantData.push({
-              value: item.value,
-              unit: item.unit,
-              context: item.context,
-              type: item.type || "other",
-              confidence: item.confidence || 0.8,
-              parameter: item.parameter,
-              location: item.location,
-              measurement_type: item.measurement_type,
-              bmp_type: item.bmp_type,
-            });
-            console.log("✅ UNIFIED PARSING - Added quantitative data:", item.context);
-          }
-        }
-      }
-
-      console.log(`✅ UNIFIED PARSING - Final result: ${goals.length} goals, ${bmps.length} BMPs, ${quantData.length} quantitative data`);
-      return { goals, bmps, quantData };
-    } catch (error) {
-      console.error("❌ UNIFIED PARSING - Failed to parse response:", error);
-      console.error("📄 UNIFIED PARSING - Raw response that failed:", response);
-      return { goals: [], bmps: [], quantData: [] };
-    }
-  }
-
-  /**
-   * Extract watershed goals with enhanced prompting
-   */
-  private async extractGoals(
-    fullText: string,
-    relevantText: string
-  ): Promise<WatershedGoal[]> {
-    console.log("🎯 GOALS EXTRACTION - Starting with relevant text length:", relevantText.length);
-    const prompt = this.buildGoalsPrompt(relevantText);
-    console.log("📝 GOALS EXTRACTION - Prompt length:", prompt.length);
-
-    try {
-      console.log("🔗 GOALS EXTRACTION - Making OpenAI API call...");
-      const completion = await this.openai.chat.completions.create({
-        model: this.model,
-        temperature: this.temperature,
-        max_tokens: this.maxTokens,
-        messages: [
-          {
-            role: "system",
-            content:
-              "You are an elite agricultural conservation specialist with PhD-level expertise in watershed management, NRCS practices, EPA monitoring protocols, and environmental engineering. You must achieve >80% extraction accuracy through methodical analysis. CRITICAL: Extract COMPLETE goal statements exactly as written, never extract status classifications like 'high priority' or 'not started' as goals. Focus on actual project objectives that describe what will be accomplished.",
-          },
-          {
-            role: "user",
-            content: prompt,
-          },
-        ],
-      });
-
-      console.log("✅ GOALS EXTRACTION - OpenAI API call successful");
-      const response = completion.choices[0]?.message?.content;
-      console.log("📝 GOALS EXTRACTION - Raw response:", response?.substring(0, 500));
-
-      if (!response) {
-        console.error("❌ GOALS EXTRACTION - No response from AI model");
-        throw new Error("No response from AI model");
-      }
-
-      const parsedGoals = this.parseGoalsResponse(response);
-      console.log("✅ GOALS EXTRACTION - Parsed goals count:", parsedGoals.length);
-      return parsedGoals;
-    } catch (error) {
-      if (error instanceof Error) {
-        // Handle specific OpenAI errors
-        if (error.message.includes("rate limit")) {
-          throw new Error(
-            "OpenAI API rate limit exceeded. Please try again later."
-          );
-        } else if (error.message.includes("quota")) {
-          throw new Error(
-            "OpenAI API quota exceeded. Please check your billing settings."
-          );
-        } else if (error.message.includes("API key")) {
-          throw new Error(
-            "Invalid OpenAI API key. Please check your configuration."
-          );
-        }
-      }
-      throw new Error(
-        `Goals extraction failed: ${
-          error instanceof Error ? error.message : "Unknown error"
-        }`
-      );
-    }
-  }
-
-  /**
-   * Extract BMPs with category classification
-   */
-  private async extractBMPs(
-    fullText: string,
-    relevantText: string
-  ): Promise<BestManagementPractice[]> {
-    console.log("🌱 BMPs EXTRACTION - Starting with relevant text length:", relevantText.length);
-    const prompt = this.buildBMPsPrompt(relevantText);
-
-    try {
-      console.log("🔗 BMPs EXTRACTION - Making OpenAI API call...");
-      const completion = await this.openai.chat.completions.create({
-        model: this.model,
-        temperature: this.temperature,
-        max_tokens: this.maxTokens,
-        messages: [
-          {
-            role: "system",
-            content:
-              "You are an elite agricultural conservation specialist with PhD-level expertise in NRCS practices and BMP implementation. Focus on ACTUAL conservation practices being planned or implemented, not background information or examples from other projects. Validate costs against realistic ranges: Structural BMPs ($500-$50,000), Management BMPs ($10-$500/acre).",
-          },
-          {
-            role: "user",
-            content: prompt,
-          },
-        ],
-      });
-
-      console.log("✅ BMPs EXTRACTION - OpenAI API call successful");
-      const response = completion.choices[0]?.message?.content;
-      console.log("📝 BMPs EXTRACTION - Raw response:", response?.substring(0, 500));
-
-      if (!response) {
-        console.error("❌ BMPs EXTRACTION - No response from AI model");
-        throw new Error("No response from AI model");
-      }
-
-      const parsedBMPs = this.parseBMPsResponse(response);
-      console.log("✅ BMPs EXTRACTION - Parsed BMPs count:", parsedBMPs.length);
-      return parsedBMPs;
-    } catch (error) {
-      console.error("❌ BMPs EXTRACTION - Error:", error);
-      throw error;
-    }
-  }
-
-  /**
-   * Extract quantitative data with context
-   */
-  private async extractQuantitativeData(
-    text: string
-  ): Promise<QuantitativeData[]> {
-    const prompt = this.buildQuantitativeDataPrompt(text);
-
-    const completion = await this.openai.chat.completions.create({
-      model: this.model,
-      temperature: this.temperature,
-      max_tokens: this.maxTokens,
-      messages: [
-        {
-          role: "system",
-          content:
-            "You are an elite environmental engineer with expertise in EPA monitoring protocols and NRCS conservation standards. Extract ACTUAL measurements and data with proper validation. Water quality parameters must be within EPA standard ranges. Cost data must be realistic for conservation practices. Focus on quantified environmental outcomes, not proposed monitoring plans.",
-        },
-        {
-          role: "user",
-          content: prompt,
-        },
-      ],
-    });
-
-    const response = completion.choices[0]?.message?.content;
-    if (!response) {
-      return [];
-    }
-
-    return this.parseQuantitativeDataResponse(response);
-  }
-
-  /**
-   * Build enhanced prompt for goals extraction with advanced agricultural conservation expertise
-   */
-  private buildGoalsPrompt(text: string): string {
-    return `Extract watershed management goals from this document. Return only valid JSON.
-
-Find specific goal statements like:
-- "Reduce sediment loading by 65%"
-- "Achieve 80% reduction in phosphorus loads"
-- "Implement conservation practices on 2,400 acres"
-
-Categories: water_quality, habitat, recreation, flood_control, nutrient_management, erosion, other
-
-Return JSON array:
-[
-  {
-    "text": "exact goal statement",
-    "category": "water_quality",
-    "confidence": 0.9,
-    "sourceLocation": "page X"
-  }
-]
-
-Document text:
-${text.substring(0, 6000)}
-`;
-  }
-
-  /**
-   * Build enhanced prompt for BMPs extraction with agricultural conservation expertise
-   */
-  private buildBMPsPrompt(text: string): string {
-    return `Extract Best Management Practices (BMPs) from this document. Return only valid JSON.
-
-Find specific conservation practices like:
-- "Cover crops on 100 acres"
-- "Install 45 structural BMPs"
-- "Riparian buffers"
-- "Conservation tillage"
-- "Nutrient management"
-
-Categories: agricultural, structural, management, vegetative, urban_stormwater, other
-
-Return JSON array:
-[
-  {
-    "name": "practice name",
-    "description": "brief description",
-    "category": "agricultural",
-    "confidence": 0.8,
-    "sourceLocation": "page X"
-  }
-]
-
-Document text:
-${text.substring(0, 6000)}
-`;
-  }
-
-  /**
-   * Build prompt for quantitative data extraction with EPA standards
-   */
-  private buildQuantitativeDataPrompt(text: string): string {
-    return `Extract quantitative data from this document. Return only valid JSON.
-
-Find specific numbers like:
-- "65% reduction in sediment loading"
-- "80% reduction in phosphorus loads"
-- "2,400 acres"
-- "$150,000 cost"
-- "45 BMPs"
-
-Types: reduction_target, cost, area, timeline, water_quality, other
-
-Return JSON array:
-[
-  {
-    "value": 65,
-    "unit": "percent",
-    "context": "reduce sediment loading by 65%",
-    "type": "reduction_target",
-    "confidence": 0.9
-  }
-]
-
-Document text:
-${text.substring(0, 6000)}
-`;
-  }
-
-  /**
-   * Parse goals response from AI
-   */
-  private parseGoalsResponse(
-    response: string
-  ): WatershedGoal[] {
-    console.log("🔍 PARSING GOALS - Starting to parse response");
-    console.log("📄 PARSING GOALS - Full response:", response);
-
-    try {
-      const parsed = JSON.parse(response);
-      console.log("✅ PARSING GOALS - JSON parsing successful");
-      console.log("📊 PARSING GOALS - Parsed object:", parsed);
-
-      const goals: WatershedGoal[] = [];
-
-      if (Array.isArray(parsed)) {
-        console.log(`🔢 PARSING GOALS - Processing ${parsed.length} items`);
-        for (const item of parsed) {
-          console.log("🔍 PARSING GOALS - Processing item:", item);
-          if (item.text && item.category && item.confidence !== undefined) {
-            const goal = {
-              id: `goal_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-              text: item.text,
-              category: item.category,
-              confidence: Math.min(1, Math.max(0, item.confidence)),
-              sourceLocation: item.sourceLocation || "Unknown",
-              priority: null,
-              completionStatus: null,
-              targetDate: null,
-              quantitativeData: this.extractQuantitativeFromText(item.text),
-            };
-            goals.push(goal);
-            console.log("✅ PARSING GOALS - Added goal:", goal.text);
-          } else {
-            console.warn("⚠️ PARSING GOALS - Skipping invalid item:", item);
-          }
-        }
-      } else {
-        console.error("❌ PARSING GOALS - Response is not an array:", typeof parsed);
-      }
-
-      console.log(`✅ PARSING GOALS - Final result: ${goals.length} goals extracted`);
-      return goals;
-    } catch (error) {
-      console.error("❌ PARSING GOALS - Failed to parse goals response:", error);
-      console.error("📄 PARSING GOALS - Raw response that failed:", response);
-      return [];
-    }
-  }
-
-  /**
-   * Parse BMPs response from AI
-   */
-  private parseBMPsResponse(
-    response: string
-  ): BestManagementPractice[] {
-    console.log("🔍 PARSING BMPs - Starting to parse response");
-    console.log("📄 PARSING BMPs - Full response:", response);
-
-    try {
-      const parsed = JSON.parse(response);
-      console.log("✅ PARSING BMPs - JSON parsing successful");
-      console.log("📊 PARSING BMPs - Parsed object:", parsed);
-
-      const bmps: BestManagementPractice[] = [];
-
-      if (Array.isArray(parsed)) {
-        console.log(`🔢 PARSING BMPs - Processing ${parsed.length} items`);
-        for (const item of parsed) {
-          console.log("🔍 PARSING BMPs - Processing item:", item);
-          if (item.name && item.description && item.category) {
-            const bmp = {
-              id: `bmp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-              name: item.name,
-              description: item.description,
-              category: item.category as BMPCategory,
-              type: 'other',
-              implementation: {},
-              effectiveness: undefined,
-              confidence: Math.min(1, Math.max(0, item.confidence || 0.5)),
-              sourceLocation: item.sourceLocation || "Unknown",
-            };
-            bmps.push(bmp);
-            console.log("✅ PARSING BMPs - Added BMP:", bmp.name);
-          } else {
-            console.warn("⚠️ PARSING BMPs - Skipping invalid item:", item);
-          }
-        }
-      } else {
-        console.error("❌ PARSING BMPs - Response is not an array:", typeof parsed);
-      }
-
-      console.log(`✅ PARSING BMPs - Final result: ${bmps.length} BMPs extracted`);
-      return bmps;
-    } catch (error) {
-      console.error("❌ PARSING BMPs - Failed to parse BMPs response:", error);
-      console.error("📄 PARSING BMPs - Raw response that failed:", response);
-      return [];
-    }
-  }
-
-  /**
-   * Parse quantitative data response
-   */
-  private parseQuantitativeDataResponse(response: string): QuantitativeData[] {
-    try {
-      const parsed = JSON.parse(response);
-      const quantData: QuantitativeData[] = [];
-
-      for (const item of parsed) {
-        if (item.value !== undefined && item.unit && item.context) {
-          quantData.push({
-            value: item.value,
-            unit: item.unit,
-            context: item.context,
-            type: item.type || "other",
-            confidence: item.confidence,
-            parameter: item.parameter,
-            location: item.location,
-            measurement_type: item.measurement_type,
-            bmp_type: item.bmp_type,
-          });
-        }
-      }
-
-      return quantData;
-    } catch (error) {
-      console.error("Failed to parse quantitative data response:", error);
-      return [];
-    }
-  }
 
   /**
    * Extract quantitative data from goal text
@@ -747,7 +198,7 @@ ${text.substring(0, 4000)}
   }
 
   /**
-   * Generate summary AND extract all data in one function (since this is the only working AI call)
+   * Generate summary AND extract all data in one function using comprehensive extraction instructions
    */
   private async generateSummaryAndExtractData(
     text: string
@@ -756,48 +207,183 @@ ${text.substring(0, 4000)}
     goals: WatershedGoal[];
     bmps: BestManagementPractice[];
     quantData: QuantitativeData[];
+    implementation: ImplementationActivity[];
+    monitoring: MonitoringMetric[];
+    outreach: OutreachActivity[];
+    geographicAreas: GeographicArea[];
   }> {
-    console.log("🚀 COMBINED FUNCTION - Using the working AI approach for everything");
+    console.log("🚀 COMBINED FUNCTION - Using comprehensive watershed extraction instructions");
 
     const combinedPrompt = `
-TASK: Analyze this watershed document and provide both a summary AND extract structured data.
+TASK: Extract ALL data from watershed document comprehensively using these detailed instructions.
 
-PART 1: SUMMARY
-Provide a brief summary (2-3 sentences) focusing on:
-1. Main watershed/location
-2. Primary goals
-3. Key management approaches
+CRITICAL REQUIREMENTS:
+- Process ENTIRE document - never truncate or skip sections
+- Extract each item individually - no consolidation
+- Include confidence scores (0-1) for each item
+- Cite source location (page/section) when possible
+- Be systematic and thorough - missing data significantly reduces accuracy
 
-PART 2: STRUCTURED DATA EXTRACTION
-Extract specific data and return as JSON at the end:
+PART 1: SUMMARY (2-3 sentences max)
+Focus on: Main watershed/location, Primary goals, Key management approaches
 
-GOALS - Find statements like:
-- "Reduce sediment loading by 65%"
-- "Achieve 80% reduction in phosphorus loads"
-- "Implement conservation practices on 2,400 acres"
+PART 2: SYSTEMATIC DATA EXTRACTION
 
-BMPS - Find practices like:
-- "Cover crops"
-- "Conservation tillage"
-- "Riparian buffers"
-- "45 structural BMPs"
+Follow this EXTRACTION STRATEGY:
+1. Scan entire document systematically, section by section
+2. Check tables, lists, appendices, and body text thoroughly
+3. Look for keywords: goal, objective, BMP, practice, implement, monitor, target, reduce
+4. Extract exact quotes for goals and specific values
+5. Include ALL instances - completeness over brevity
+6. Look for numbered lists (1., 2., 3...), bullet points (•, -, *), and tables
+7. Don't stop at first few items - continue through entire document
 
-QUANTITATIVE DATA - Find numbers like:
-- "65%" (reduction target)
-- "2,400 acres" (area)
-- "45 BMPs" (count)
+GOALS - Extract EVERY INDIVIDUAL goal statement:
+- Specific reduction targets (e.g., "Reduce sediment loading by 65%")
+- Water quality objectives (e.g., "Achieve 80% reduction in phosphorus loads")
+- Implementation targets (e.g., "Implement conservation practices on 2,400 acres")
+- Water quality standards and criteria
+- TMDL targets and requirements
+- Mission statements and objectives
+- Look in executive summaries, goal sections, and conclusion chapters
 
-FORMAT: Write the summary first, then add this JSON structure:
+BMPS - Extract EVERY INDIVIDUAL BMP mentioned:
+- Agricultural practices (cover crops, conservation tillage, riparian buffers)
+- Structural practices (tail-water recovery, water control structures, detention basins)
+- Management practices (land leveling, two-stage ditch, nutrient management)
+- Urban practices (rain gardens, permeable pavement, green roofs)
+- Numbers/quantities (e.g., "45 structural BMPs", "30 water control structures")
+- Look in practice lists, implementation sections, and technical descriptions
+
+IMPLEMENTATION ACTIVITIES - Extract EVERY implementation action:
+- Specific installation activities (e.g., "Install 50 rain gardens by 2025")
+- Construction projects (e.g., "Establish buffer strips along 10 miles of stream")
+- Educational activities (e.g., "Conduct farmer education workshops")
+- Regulatory activities (e.g., "Develop ordinances for stormwater management")
+- Timeline-specific activities and milestones
+- Budget and funding activities
+
+MONITORING - Extract EVERY monitoring activity:
+- Water quality monitoring (parameters, frequency, locations)
+- BMP effectiveness monitoring (performance assessment methods)
+- Parameter-specific monitoring (nitrogen, phosphorus, sediment levels)
+- Sampling protocols and schedules
+- Data collection efforts and reporting requirements
+- Baseline establishment activities
+
+OUTREACH - Extract EVERY education/outreach activity:
+- Stakeholder engagement (meetings, workshops, committees)
+- Educational programs (training sessions, certification programs)
+- Public awareness activities (campaigns, materials, events)
+- Technical assistance and capacity building
+- Communication strategies and media outreach
+
+GEOGRAPHIC AREAS - Extract EVERY geographic location/area:
+- Watershed subunits and drainage areas
+- Priority areas and focus zones
+- Land use zones and development areas
+- HUC watersheds and water body names
+- Counties, cities, municipalities, and specific locations
+- Size information (acres, square miles) when available
+
+QUANTITATIVE DATA - Extract EVERY number with context:
+- Percentages (reduction targets, effectiveness rates)
+- Areas (acres, square miles, implementation coverage)
+- Counts (number of BMPs, practices, activities)
+- Costs (implementation costs, total budgets, unit costs)
+- Water quality values (concentrations, loads, standards)
+- Timeline values (years, deadlines, duration)
+
+OUTPUT FORMAT: Summary first, then JSON with confidence scores and source citations:
 
 EXTRACTED_DATA_JSON:
 {
-  "goals": [{"text": "exact goal", "category": "water_quality", "confidence": 0.9}],
-  "bmps": [{"name": "practice name", "description": "description", "category": "agricultural", "confidence": 0.8}],
-  "quantData": [{"value": 65, "unit": "percent", "context": "context", "type": "reduction_target", "confidence": 0.9}]
+  "summary": "2-3 sentence document summary",
+  "goals": [
+    {
+      "text": "exact goal statement from document",
+      "category": "water_quality|reduction_target|implementation|regulatory",
+      "targetValue": "number if quantifiable",
+      "targetUnit": "unit if applicable",
+      "timeline": "deadline if mentioned",
+      "confidence": 0.9,
+      "source": "Section 3.2 or Page 15"
+    }
+  ],
+  "bmps": [
+    {
+      "name": "practice name",
+      "description": "detailed description from document",
+      "category": "agricultural|structural|urban|riparian",
+      "quantity": "number if specified",
+      "targetArea": "acres/miles if specified",
+      "confidence": 0.8,
+      "source": "Page 15 or Section 4.1"
+    }
+  ],
+  "implementation": [
+    {
+      "activity": "specific action from document",
+      "description": "full implementation details",
+      "timeline": "start-end dates or deadline",
+      "responsibleParty": "implementing organization",
+      "estimatedCost": "dollar amount if mentioned",
+      "priority": "high|medium|low if specified",
+      "confidence": 0.85,
+      "source": "Implementation Plan section"
+    }
+  ],
+  "monitoring": [
+    {
+      "parameter": "what is measured (e.g., nitrogen, sediment)",
+      "description": "monitoring program details",
+      "frequency": "how often (quarterly, annually)",
+      "method": "measurement approach or protocol",
+      "locations": ["monitoring station names"],
+      "baseline": "existing value if mentioned",
+      "target": "goal value if specified",
+      "confidence": 0.9,
+      "source": "Monitoring section"
+    }
+  ],
+  "outreach": [
+    {
+      "activity": "engagement activity name",
+      "targetAudience": "who is targeted",
+      "description": "activity details and purpose",
+      "timeline": "when activity occurs",
+      "deliverables": "expected outcomes or products",
+      "confidence": 0.8,
+      "source": "Outreach Plan section"
+    }
+  ],
+  "geographicAreas": [
+    {
+      "name": "area name from document",
+      "type": "watershed|subbasin|priority_area|county",
+      "description": "area characteristics",
+      "areaSize": 1200,
+      "areaUnit": "acres|square_miles",
+      "huc": "HUC code if available",
+      "confidence": 0.9,
+      "source": "Geographic description section"
+    }
+  ],
+  "quantData": [
+    {
+      "value": 65,
+      "unit": "percent|acres|dollars|tons|mg/L",
+      "context": "what this number represents",
+      "type": "reduction_target|baseline|cost|area|concentration",
+      "relatedTo": "which goal/BMP this relates to",
+      "confidence": 0.95,
+      "source": "Table 3 or Section 2.1"
+    }
+  ]
 }
 
-TEXT:
-${text.substring(0, 6000)}
+TEXT TO ANALYZE:
+${text}
 `;
 
     try {
@@ -805,7 +391,7 @@ ${text.substring(0, 6000)}
       const completion = await this.openai.chat.completions.create({
         model: this.model,
         temperature: 0.2,
-        max_tokens: 2000,
+        max_tokens: 8000,
         messages: [
           {
             role: "user",
@@ -822,7 +408,11 @@ ${text.substring(0, 6000)}
           summary: "Summary generation failed",
           goals: [],
           bmps: [],
-          quantData: []
+          quantData: [],
+          implementation: [],
+          monitoring: [],
+          outreach: [],
+          geographicAreas: []
         };
       }
 
@@ -833,7 +423,11 @@ ${text.substring(0, 6000)}
         summary: "Summary generation failed",
         goals: [],
         bmps: [],
-        quantData: []
+        quantData: [],
+        implementation: [],
+        monitoring: [],
+        outreach: [],
+        geographicAreas: []
       };
     }
   }
@@ -846,6 +440,10 @@ ${text.substring(0, 6000)}
     goals: WatershedGoal[];
     bmps: BestManagementPractice[];
     quantData: QuantitativeData[];
+    implementation: ImplementationActivity[];
+    monitoring: MonitoringMetric[];
+    outreach: OutreachActivity[];
+    geographicAreas: GeographicArea[];
   } {
     console.log("🔍 COMBINED PARSING - Parsing combined response");
 
@@ -881,9 +479,13 @@ ${text.substring(0, 6000)}
     const goals: WatershedGoal[] = [];
     const bmps: BestManagementPractice[] = [];
     const quantData: QuantitativeData[] = [];
+    const implementation: ImplementationActivity[] = [];
+    const monitoring: MonitoringMetric[] = [];
+    const outreach: OutreachActivity[] = [];
+    const geographicAreas: GeographicArea[] = [];
 
     if (jsonData) {
-      // Parse goals
+      // Parse goals with enhanced schema
       if (jsonData.goals && Array.isArray(jsonData.goals)) {
         for (const item of jsonData.goals) {
           if (item.text && item.category) {
@@ -892,18 +494,24 @@ ${text.substring(0, 6000)}
               text: item.text,
               category: item.category,
               confidence: item.confidence || 0.8,
-              sourceLocation: "document",
+              sourceLocation: item.source || "document",
               priority: null,
               completionStatus: null,
-              targetDate: null,
-              quantitativeData: this.extractQuantitativeFromText(item.text),
+              targetDate: item.timeline || null,
+              quantitativeData: item.targetValue ? {
+                value: item.targetValue,
+                unit: item.targetUnit || "unknown",
+                context: item.text,
+                type: "reduction_target",
+                confidence: item.confidence || 0.8
+              } : this.extractQuantitativeFromText(item.text),
             });
-            console.log("✅ COMBINED PARSING - Added goal:", item.text);
+            console.log("✅ COMBINED PARSING - Added goal:", item.text.substring(0, 100));
           }
         }
       }
 
-      // Parse BMPs
+      // Parse BMPs with enhanced schema
       if (jsonData.bmps && Array.isArray(jsonData.bmps)) {
         for (const item of jsonData.bmps) {
           if (item.name && item.category) {
@@ -913,17 +521,21 @@ ${text.substring(0, 6000)}
               description: item.description || item.name,
               category: item.category as BMPCategory,
               type: 'other',
-              implementation: {},
+              implementation: {
+                quantity: item.quantity || undefined,
+                targetArea: item.targetArea || undefined,
+                timeline: item.timeline || undefined
+              },
               effectiveness: undefined,
               confidence: item.confidence || 0.8,
-              sourceLocation: "document",
+              sourceLocation: item.source || "document",
             });
             console.log("✅ COMBINED PARSING - Added BMP:", item.name);
           }
         }
       }
 
-      // Parse quantitative data
+      // Parse quantitative data with enhanced schema
       if (jsonData.quantData && Array.isArray(jsonData.quantData)) {
         for (const item of jsonData.quantData) {
           if (item.value !== undefined && item.unit && item.context) {
@@ -937,36 +549,142 @@ ${text.substring(0, 6000)}
               location: item.location,
               measurement_type: item.measurement_type,
               bmp_type: item.bmp_type,
+              relatedTo: item.relatedTo,
+              sourceLocation: item.source || "document"
             });
-            console.log("✅ COMBINED PARSING - Added quantitative data:", item.context);
+            console.log("✅ COMBINED PARSING - Added quantitative data:", item.context.substring(0, 50));
+          }
+        }
+      }
+
+      // Parse implementation activities with enhanced schema
+      if (jsonData.implementation && Array.isArray(jsonData.implementation)) {
+        for (const item of jsonData.implementation) {
+          if (item.activity) {
+            implementation.push({
+              id: `impl_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+              activity: item.activity,
+              description: item.description || item.activity,
+              timeline: item.timeline || "Not specified",
+              responsibleParty: item.responsibleParty || "Not specified",
+              cost: item.estimatedCost || item.cost,
+              priority: item.priority,
+              status: item.status,
+              associatedBMPs: item.associatedBMPs,
+              confidence: item.confidence || 0.8,
+              sourceLocation: item.source || "document",
+            });
+            console.log("✅ COMBINED PARSING - Added implementation activity:", item.activity.substring(0, 50));
+          }
+        }
+      }
+
+      // Parse monitoring metrics with enhanced schema
+      if (jsonData.monitoring && Array.isArray(jsonData.monitoring)) {
+        for (const item of jsonData.monitoring) {
+          if (item.parameter) {
+            monitoring.push({
+              id: `monitor_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+              parameter: item.parameter,
+              description: item.description || item.parameter,
+              frequency: item.frequency || "Not specified",
+              method: item.method || "Not specified",
+              location: Array.isArray(item.locations) ? item.locations.join(", ") : (item.location || "Not specified"),
+              targetValue: item.target || item.targetValue,
+              unit: item.unit,
+              baseline: item.baseline,
+              responsibleParty: item.responsibleParty,
+              cost: item.cost,
+              confidence: item.confidence || 0.8,
+              sourceLocation: item.source || "document",
+            });
+            console.log("✅ COMBINED PARSING - Added monitoring metric:", item.parameter);
+          }
+        }
+      }
+
+      // Parse outreach activities with enhanced schema
+      if (jsonData.outreach && Array.isArray(jsonData.outreach)) {
+        for (const item of jsonData.outreach) {
+          if (item.activity) {
+            outreach.push({
+              id: `outreach_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+              activity: item.activity,
+              description: item.description || item.activity,
+              targetAudience: item.targetAudience || "Not specified",
+              timeline: item.timeline || "Not specified",
+              responsibleParty: item.responsibleParty || "Not specified",
+              cost: item.cost,
+              expectedOutcome: item.expectedOutcome,
+              deliverables: item.deliverables,
+              confidence: item.confidence || 0.8,
+              sourceLocation: item.source || "document",
+            });
+            console.log("✅ COMBINED PARSING - Added outreach activity:", item.activity.substring(0, 50));
+          }
+        }
+      }
+
+      // Parse geographic areas with enhanced schema
+      if (jsonData.geographicAreas && Array.isArray(jsonData.geographicAreas)) {
+        for (const item of jsonData.geographicAreas) {
+          if (item.name) {
+            geographicAreas.push({
+              id: `geo_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+              name: item.name,
+              description: item.description || item.name,
+              areaSize: item.areaSize,
+              areaUnit: item.areaUnit,
+              coordinates: item.coordinates,
+              watershedSubunit: item.watershedSubunit,
+              priorityLevel: item.priorityLevel,
+              landUse: item.landUse,
+              associatedBMPs: item.associatedBMPs,
+              confidence: item.confidence || 0.8,
+              sourceLocation: item.source || "document",
+              huc: item.huc,
+              type: item.type
+            });
+            console.log("✅ COMBINED PARSING - Added geographic area:", item.name);
           }
         }
       }
     }
 
-    console.log(`✅ COMBINED PARSING - Final: ${goals.length} goals, ${bmps.length} BMPs, ${quantData.length} quantitative data`);
+    console.log(`✅ COMBINED PARSING - Final: ${goals.length} goals, ${bmps.length} BMPs, ${quantData.length} quantitative data, ${implementation.length} implementation activities, ${monitoring.length} monitoring metrics, ${outreach.length} outreach activities, ${geographicAreas.length} geographic areas`);
 
     return {
       summary: summary || "Summary not available",
       goals,
       bmps,
-      quantData
+      quantData,
+      implementation,
+      monitoring,
+      outreach,
+      geographicAreas
     };
   }
 
   /**
-   * Assess extraction quality and generate flags
+   * Assess extraction quality and generate flags with comprehensive validation
    */
   private assessExtractionQuality(
     goals: WatershedGoal[],
     bmps: BestManagementPractice[],
-    quantData: QuantitativeData[]
+    quantData: QuantitativeData[],
+    implementation: ImplementationActivity[],
+    monitoring: MonitoringMetric[],
+    outreach: OutreachActivity[],
+    geographicAreas: GeographicArea[],
+    originalText: string
   ): QualityFlag[] {
     const flags: QualityFlag[] = [];
 
-    // Check for low confidence items
+    // Check for low confidence items across all categories
     const lowConfidenceGoals = goals.filter((g) => g.confidence < 0.6);
     const lowConfidenceBMPs = bmps.filter((b) => b.confidence < 0.6);
+    const lowConfidenceImpl = implementation.filter((i) => i.confidence < 0.6);
+    const lowConfidenceMonitor = monitoring.filter((m) => m.confidence < 0.6);
 
     if (lowConfidenceGoals.length > 0) {
       flags.push({
@@ -986,7 +704,7 @@ ${text.substring(0, 6000)}
       });
     }
 
-    // Check for missing data
+    // Check for missing critical data
     if (goals.length === 0) {
       flags.push({
         type: "missing_data",
@@ -1007,7 +725,65 @@ ${text.substring(0, 6000)}
       flags.push({
         type: "missing_data",
         message: "No quantitative data was extracted",
-        severity: "low",
+        severity: "medium",
+      });
+    }
+
+    if (implementation.length === 0) {
+      flags.push({
+        type: "missing_data",
+        message: "No implementation activities were identified",
+        severity: "medium",
+      });
+    }
+
+    if (monitoring.length === 0) {
+      flags.push({
+        type: "missing_data",
+        message: "No monitoring activities were identified",
+        severity: "medium",
+      });
+    }
+
+    // Check for expected content based on document keywords
+    const textLower = originalText.toLowerCase();
+    const hasGoalKeywords = /goal|objective|target|reduce|achieve|improve/i.test(originalText);
+    const hasBMPKeywords = /bmp|practice|conservation|management|structural|agricultural/i.test(originalText);
+    const hasMonitoringKeywords = /monitor|measure|track|assess|evaluate|sample/i.test(originalText);
+
+    if (hasGoalKeywords && goals.length < 3) {
+      flags.push({
+        type: "incomplete_extraction",
+        message: "Document contains goal-related keywords but few goals were extracted",
+        severity: "medium",
+      });
+    }
+
+    if (hasBMPKeywords && bmps.length < 3) {
+      flags.push({
+        type: "incomplete_extraction",
+        message: "Document contains BMP-related keywords but few BMPs were extracted",
+        severity: "medium",
+      });
+    }
+
+    if (hasMonitoringKeywords && monitoring.length === 0) {
+      flags.push({
+        type: "incomplete_extraction",
+        message: "Document contains monitoring keywords but no monitoring activities were extracted",
+        severity: "medium",
+      });
+    }
+
+    // Check for extraction completeness based on confidence patterns
+    const allItems = [...goals, ...bmps, ...implementation, ...monitoring, ...outreach, ...geographicAreas];
+    const avgConfidence = allItems.reduce((sum, item) => sum + item.confidence, 0) / allItems.length;
+
+    if (avgConfidence < 0.7) {
+      flags.push({
+        type: "low_confidence",
+        message: `Overall extraction confidence is low (${(avgConfidence * 100).toFixed(1)}%)`,
+        severity: "medium",
       });
     }
 
@@ -1015,7 +791,166 @@ ${text.substring(0, 6000)}
   }
 
   /**
-   * Select most relevant pages for AI processing
+   * Prepare comprehensive text with INTELLIGENT CHUNKING for large documents
+   */
+  private prepareComprehensiveText(
+    fullText: string,
+    pageTexts?: Array<{ page: number; text: string; wordCount: number }>
+  ): string {
+    if (!pageTexts || pageTexts.length === 0) {
+      return fullText;
+    }
+
+    // For comprehensive extraction, process ALL pages with substantial content
+    // Only filter out obviously non-content pages
+    const contentPages = pageTexts.filter(page => {
+      const text = page.text.toLowerCase();
+
+      // Skip completely empty or very short pages
+      if (page.wordCount < 10) return false;
+
+      // Skip obvious non-content pages
+      if (text.includes('intentionally left blank') ||
+          text.includes('this page left blank') ||
+          (text.includes('table of contents') && page.wordCount < 100)) {
+        return false;
+      }
+
+      return true;
+    });
+
+    const totalWordCount = contentPages.reduce((sum, page) => sum + page.wordCount, 0);
+    console.log(`📊 COMPREHENSIVE TEXT - Total words: ${totalWordCount}, Pages: ${contentPages.length}`);
+
+    // For very large documents, implement intelligent prioritization
+    if (totalWordCount > 15000) {
+      console.log(`⚠️ Large document detected (${totalWordCount} words) - using intelligent prioritization`);
+      return this.createIntelligentTextSummary(contentPages, fullText);
+    }
+
+    // Return all substantial content with page markers for source tracking
+    return contentPages
+      .map(page => `--- PAGE ${page.page} ---\n${page.text}`)
+      .join('\n\n');
+  }
+
+  /**
+   * Create intelligent text summary for very large documents while preserving ALL crucial data
+   */
+  private createIntelligentTextSummary(
+    contentPages: Array<{ page: number; text: string; wordCount: number }>,
+    fullText: string
+  ): string {
+    console.log("🧠 Creating intelligent text summary to preserve crucial watershed data");
+
+    const sections: string[] = [];
+
+    // 1. PRIORITY SECTION: Extract sections with watershed keywords (ALWAYS INCLUDE)
+    const watershedKeywords = [
+      'goal', 'objective', 'target', 'reduce', 'bmp', 'practice', 'management', 'conservation',
+      'implementation', 'monitor', 'cost', 'acre', '%', '$', 'by 20', 'sediment', 'nutrient',
+      'phosphorus', 'nitrogen', 'runoff', 'pollution', 'water quality'
+    ];
+
+    const priorityPages = contentPages.filter(page => {
+      const text = page.text.toLowerCase();
+      const keywordCount = watershedKeywords.filter(keyword => text.includes(keyword)).length;
+      return keywordCount >= 3; // Pages with 3+ watershed keywords are high priority
+    });
+
+    if (priorityPages.length > 0) {
+      sections.push("=== HIGH PRIORITY WATERSHED CONTENT ===");
+      priorityPages.forEach(page => {
+        sections.push(`--- PAGE ${page.page} (Priority) ---\n${page.text}`);
+      });
+    }
+
+    // 2. NUMERICAL DATA SECTION: Extract all pages with significant numerical data
+    const numericalPages = contentPages.filter(page => {
+      const numberMatches = page.text.match(/\d+(?:\.\d+)?/g);
+      const percentageMatches = page.text.match(/\d+(?:\.\d+)?%/g);
+      const dollarMatches = page.text.match(/\$\d+/g);
+      const acreMatches = page.text.match(/\d+(?:\.\d+)?\s*acres?/gi);
+
+      return (numberMatches && numberMatches.length >= 5) ||
+             (percentageMatches && percentageMatches.length >= 1) ||
+             (dollarMatches && dollarMatches.length >= 1) ||
+             (acreMatches && acreMatches.length >= 1);
+    });
+
+    if (numericalPages.length > 0) {
+      sections.push("\n=== NUMERICAL DATA AND TARGETS ===");
+      numericalPages.forEach(page => {
+        if (!priorityPages.includes(page)) { // Avoid duplicates
+          sections.push(`--- PAGE ${page.page} (Numerical) ---\n${page.text}`);
+        }
+      });
+    }
+
+    // 3. IMPLEMENTATION SECTION: Pages with implementation keywords
+    const implementationKeywords = ['implement', 'install', 'construct', 'establish', 'schedule', 'timeline', 'responsible'];
+    const implementationPages = contentPages.filter(page => {
+      const text = page.text.toLowerCase();
+      const keywordCount = implementationKeywords.filter(keyword => text.includes(keyword)).length;
+      return keywordCount >= 2;
+    });
+
+    if (implementationPages.length > 0) {
+      sections.push("\n=== IMPLEMENTATION ACTIVITIES ===");
+      implementationPages.forEach(page => {
+        if (!priorityPages.includes(page) && !numericalPages.includes(page)) { // Avoid duplicates
+          sections.push(`--- PAGE ${page.page} (Implementation) ---\n${page.text}`);
+        }
+      });
+    }
+
+    // 4. MONITORING SECTION: Pages with monitoring keywords
+    const monitoringKeywords = ['monitor', 'measure', 'assess', 'evaluate', 'track', 'sample', 'frequency'];
+    const monitoringPages = contentPages.filter(page => {
+      const text = page.text.toLowerCase();
+      const keywordCount = monitoringKeywords.filter(keyword => text.includes(keyword)).length;
+      return keywordCount >= 2;
+    });
+
+    if (monitoringPages.length > 0) {
+      sections.push("\n=== MONITORING AND EVALUATION ===");
+      monitoringPages.forEach(page => {
+        if (!priorityPages.includes(page) && !numericalPages.includes(page) && !implementationPages.includes(page)) {
+          sections.push(`--- PAGE ${page.page} (Monitoring) ---\n${page.text}`);
+        }
+      });
+    }
+
+    // 5. REMAINDER: Sample remaining important pages
+    const processedPages = new Set([
+      ...priorityPages.map(p => p.page),
+      ...numericalPages.map(p => p.page),
+      ...implementationPages.map(p => p.page),
+      ...monitoringPages.map(p => p.page)
+    ]);
+
+    const remainingPages = contentPages.filter(page => !processedPages.has(page.page));
+    if (remainingPages.length > 0) {
+      // Take first 3 and last 2 remaining pages
+      const samplePages = [
+        ...remainingPages.slice(0, 3),
+        ...remainingPages.slice(-2)
+      ];
+
+      sections.push("\n=== ADDITIONAL CONTENT ===");
+      samplePages.forEach(page => {
+        sections.push(`--- PAGE ${page.page} (Additional) ---\n${page.text}`);
+      });
+    }
+
+    const finalText = sections.join('\n\n');
+    console.log(`✅ Intelligent summary created: ${finalText.length} characters from ${contentPages.length} pages`);
+
+    return finalText;
+  }
+
+  /**
+   * Select most relevant pages for AI processing (legacy method - kept for compatibility)
    */
   private selectRelevantPages(
     fullText: string,

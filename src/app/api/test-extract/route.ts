@@ -74,9 +74,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     // Extract PDF content with enhanced extractor and error handling
     let pdfExtraction: PDFExtractionResult;
     try {
-      // Use enhanced extractor for better text quality
+      // Use enhanced extractor with comprehensive extraction for watershed documents
       pdfExtraction = await EnhancedPDFExtractor.extractFromFile(file, {
-        maxPages: file.size > 10 * 1024 * 1024 ? 15 : undefined, // Limit pages for large files
+        maxPages: file.size > 30 * 1024 * 1024 ? 50 : undefined, // Only limit for extremely large files (30MB+)
         preserveStructure: true
       });
     } catch (error) {
