@@ -78,6 +78,105 @@ export type BMPCategory =
   | 'vegetative'
   | 'other';
 
+// New Category Interfaces
+export interface Goal {
+  id: string;
+  text: string;
+  category: string;
+  priority?: string;
+  completionStatus?: string;
+  targetDate?: string;
+  confidence: number;
+  sourceLocation: string;
+  quantitativeData?: QuantitativeData;
+}
+
+export interface BMP {
+  id: string;
+  name: string;
+  description: string;
+  category: BMPCategory;
+  type?: 'structural' | 'management' | 'vegetative' | 'other';
+  implementation: {
+    cost?: number;
+    timeline?: string;
+    location?: string;
+    responsible_party?: string;
+    acres?: number;
+    units?: string;
+  };
+  effectiveness?: {
+    pollutant_reduction?: number;
+    area_treated?: number;
+    units?: string;
+    target_pollutant?: string;
+  };
+  confidence: number;
+  sourceLocation: string;
+}
+
+export interface ImplementationActivity {
+  id: string;
+  activity: string;
+  description: string;
+  timeline: string;
+  responsibleParty: string;
+  cost?: number;
+  priority?: 'high' | 'medium' | 'low';
+  status?: 'planned' | 'in_progress' | 'completed' | 'delayed';
+  associatedBMPs?: string[]; // References to BMP IDs
+  confidence: number;
+  sourceLocation: string;
+}
+
+export interface MonitoringMetric {
+  id: string;
+  parameter: string;
+  description: string;
+  frequency: string;
+  method: string;
+  location: string;
+  targetValue?: number;
+  unit?: string;
+  baseline?: number;
+  responsibleParty?: string;
+  cost?: number;
+  confidence: number;
+  sourceLocation: string;
+}
+
+export interface OutreachActivity {
+  id: string;
+  activity: string;
+  description: string;
+  targetAudience: string;
+  timeline: string;
+  responsibleParty: string;
+  cost?: number;
+  expectedOutcome?: string;
+  deliverables?: string[];
+  confidence: number;
+  sourceLocation: string;
+}
+
+export interface GeographicArea {
+  id: string;
+  name: string;
+  description: string;
+  areaSize?: number;
+  areaUnit?: string;
+  coordinates?: {
+    latitude?: number;
+    longitude?: number;
+  };
+  watershedSubunit?: string;
+  priorityLevel?: 'high' | 'medium' | 'low';
+  landUse?: string[];
+  associatedBMPs?: string[]; // References to BMP IDs
+  confidence: number;
+  sourceLocation: string;
+}
+
 export interface QuantitativeData {
   value: number;
   unit: string;
@@ -90,11 +189,30 @@ export interface QuantitativeData {
   bmp_type?: string; // Associated BMP type for cost data
 }
 
+// Complete Extracted Report Interface
+export interface ExtractedReport {
+  summary: {
+    totalGoals: number;
+    totalBMPs: number;
+    completionRate: number;
+  };
+  goals: Goal[];
+  bmps: BMP[];
+  implementation: ImplementationActivity[];
+  monitoring: MonitoringMetric[];
+  outreach: OutreachActivity[];
+  geographicAreas: GeographicArea[];
+}
+
 // AI Processing Types
 export interface AIExtractionResult {
   goals: WatershedGoal[];
   bmps: BestManagementPractice[];
   quantitativeData: QuantitativeData[];
+  implementation: ImplementationActivity[];
+  monitoring: MonitoringMetric[];
+  outreach: OutreachActivity[];
+  geographicAreas: GeographicArea[];
   documentSummary: string;
   extractionMetadata: ExtractionMetadata;
 }

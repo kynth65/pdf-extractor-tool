@@ -1,10 +1,16 @@
 'use client';
 
-import { useState, useCallback } from 'react';
-import { useDropzone } from 'react-dropzone';
-import { DocumentTextIcon, CloudArrowUpIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
-import { CheckCircleIcon } from '@heroicons/react/24/solid';
+import { useState, useCallback, useMemo } from 'react';
+import { ChartBarIcon, CheckCircleIcon, ClipboardDocumentListIcon, EyeIcon, MegaphoneIcon, MapIcon, ArrowTrendingUpIcon, BoltIcon, FlagIcon } from '@heroicons/react/24/outline';
 import { ExtractionAPIResponse, UploadState, ProcessingStep } from '../types';
+
+// Import reusable components
+import DashboardStats from '../components/dashboard/DashboardStats';
+import DashboardCharts from '../components/dashboard/DashboardCharts';
+import FileUpload from '../components/upload/FileUpload';
+import ProgressIndicator from '../components/ui/ProgressIndicator';
+import ErrorDisplay from '../components/ui/ErrorDisplay';
+import ResultsDisplay from '../components/dashboard/ResultsDisplay';
 
 export default function Home() {
   const [uploadState, setUploadState] = useState<UploadState>({
@@ -25,28 +31,134 @@ export default function Home() {
     };
   } | null>(null);
 
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    const file = acceptedFiles[0];
-    if (file && file.type === 'application/pdf') {
-      setSelectedFile(file);
-      setResults(null);
-      setUploadState({
-        isUploading: false,
-        isProcessing: false,
-        progress: 0,
-        currentStep: 'idle',
-      });
-    }
+  // Dashboard data processing
+  const dashboardData = useMemo(() => {
+    if (!results?.success) return null;
+
+    const { goals, bmps, quantitativeData, implementation, monitoring, outreach, geographicAreas } = results.data.aiExtraction;
+
+    // Goals by category
+    const goalCategories = goals.reduce((acc, goal) => {
+      acc[goal.category] = (acc[goal.category] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+
+    const goalsChartData = Object.entries(goalCategories).map(([category, count]) => ({
+      category: category.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+      count,
+      color: getCategoryColor(category)
+    }));
+
+    // BMPs by category
+    const bmpCategories = bmps.reduce((acc, bmp) => {
+      acc[bmp.category] = (acc[bmp.category] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+
+    const bmpsChartData = Object.entries(bmpCategories).map(([category, count]) => ({
+      category: category.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+      count,
+      color: getCategoryColor(category, 'bmp')
+    }));
+
+    // Quantitative data by type
+    const quantTypes = quantitativeData.reduce((acc, item) => {
+      acc[item.type] = (acc[item.type] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+
+    const quantChartData = Object.entries(quantTypes).map(([type, count]) => ({
+      type: type.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+      count,
+      color: getCategoryColor(type, 'quant')
+    }));
+
+    // Confidence metrics
+    const avgGoalConfidence = goals.length > 0
+      ? goals.reduce((sum, goal) => sum + goal.confidence, 0) / goals.length
+      : 0;
+
+    const avgBmpConfidence = bmps.length > 0
+      ? bmps.reduce((sum, bmp) => sum + bmp.confidence, 0) / bmps.length
+      : 0;
+
+    const confidenceData = [
+      { name: 'Goals', confidence: Math.round(avgGoalConfidence * 100), color: '#3B82F6' },
+      { name: 'BMPs', confidence: Math.round(avgBmpConfidence * 100), color: '#10B981' },
+      { name: 'Overall', confidence: Math.round(results.data.overallQuality.score * 100), color: '#8B5CF6' }
+    ];
+
+    return {
+      goalsChartData,
+      bmpsChartData,
+      quantChartData,
+      confidenceData,
+      totalGoals: goals.length,
+      totalBmps: bmps.length,
+      totalQuantData: quantitativeData.length,
+      totalImplementation: implementation.length,
+      totalMonitoring: monitoring.length,
+      totalOutreach: outreach.length,
+      totalGeographicAreas: geographicAreas.length,
+      overallScore: Math.round(results.data.overallQuality.score * 100)
+    };
+  }, [results]);
+
+  // Color helper functions
+  function getCategoryColor(category: string, type: 'goal' | 'bmp' | 'quant' = 'goal'): string {
+    const goalColors: Record<string, string> = {
+      water_quality: '#3B82F6',
+      nutrient_management: '#10B981',
+      erosion: '#F59E0B',
+      habitat: '#8B5CF6',
+      flood_control: '#EF4444',
+      recreation: '#06B6D4',
+      other: '#6B7280'
+    };
+
+    const bmpColors: Record<string, string> = {
+      agricultural: '#10B981',
+      structural: '#3B82F6',
+      management: '#F59E0B',
+      vegetative: '#22C55E',
+      urban_stormwater: '#06B6D4',
+      other: '#6B7280'
+    };
+
+    const quantColors: Record<string, string> = {
+      reduction_target: '#EF4444',
+      cost: '#10B981',
+      area: '#3B82F6',
+      timeline: '#F59E0B',
+      water_quality: '#8B5CF6',
+      other: '#6B7280'
+    };
+
+    if (type === 'bmp') return bmpColors[category] || bmpColors.other;
+    if (type === 'quant') return quantColors[category] || quantColors.other;
+    return goalColors[category] || goalColors.other;
+  }
+
+  const handleFileSelect = useCallback((file: File) => {
+    setSelectedFile(file);
+    setResults(null);
+    setUploadState({
+      isUploading: false,
+      isProcessing: false,
+      progress: 0,
+      currentStep: 'idle',
+    });
   }, []);
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop,
-    accept: {
-      'application/pdf': ['.pdf'],
-    },
-    maxFiles: 1,
-    multiple: false,
-  });
+  const handleRetry = useCallback(() => {
+    setUploadState({
+      isUploading: false,
+      isProcessing: false,
+      progress: 0,
+      currentStep: 'idle',
+    });
+    setDebugInfo(null);
+  }, []);
 
   const handleExtraction = async () => {
     if (!selectedFile) return;
@@ -183,161 +295,114 @@ export default function Home() {
     }
   };
 
-  const getStepText = (step: ProcessingStep): string => {
-    switch (step) {
-      case 'uploading': return 'Uploading file...';
-      case 'extracting_text': return 'Extracting text from PDF...';
-      case 'processing_ai': return 'Processing with AI...';
-      case 'generating_results': return 'Generating results...';
-      case 'complete': return 'Complete!';
-      case 'error': return 'Error occurred';
-      default: return '';
-    }
-  };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
-      <div className="max-w-6xl mx-auto">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
+      <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            PDF Extraction Tool - Watershed Testing
-          </h1>
-          <p className="text-gray-600 max-w-2xl mx-auto">
-            Test AI accuracy with watershed PDFs before building the full dashboard.
-            Upload a PDF to extract goals, BMPs, and quantitative data.
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <ChartBarIcon className="h-10 w-10 text-blue-600" />
+            <h1 className="text-4xl font-bold text-gray-900">
+              Watershed Data Analytics Dashboard
+            </h1>
+          </div>
+          <p className="text-gray-600 max-w-3xl mx-auto text-lg">
+            AI-powered extraction and analysis of watershed management data from PDF documents.
+            Upload a PDF to extract goals, BMPs, and quantitative metrics with interactive visualizations.
           </p>
         </div>
 
-        {/* Upload Area */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
-          <div
-            {...getRootProps()}
-            className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
-              isDragActive
-                ? 'border-blue-400 bg-blue-50'
-                : 'border-gray-300 hover:border-gray-400 bg-gray-50'
-            }`}
-          >
-            <input {...getInputProps()} />
-            <CloudArrowUpIcon className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-            {selectedFile ? (
-              <div>
-                <p className="text-sm font-medium text-gray-900">{selectedFile.name}</p>
-                <p className="text-sm text-gray-500">
-                  {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
-                </p>
+        {/* Dashboard Stats Overview */}
+        {dashboardData && (
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4 mb-8">
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Goals</p>
+                  <p className="text-3xl font-bold text-blue-600">{dashboardData.totalGoals}</p>
+                </div>
+                <FlagIcon className="h-8 w-8 text-blue-500" />
               </div>
-            ) : (
-              <div>
-                <p className="text-lg font-medium text-gray-900 mb-2">
-                  {isDragActive ? 'Drop the PDF here' : 'Drag & drop a PDF here'}
-                </p>
-                <p className="text-sm text-gray-500">
-                  or click to browse • Max 50MB
-                </p>
+            </div>
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">BMPs</p>
+                  <p className="text-3xl font-bold text-green-600">{dashboardData.totalBmps}</p>
+                </div>
+                <BoltIcon className="h-8 w-8 text-green-500" />
               </div>
-            )}
-          </div>
-
-          {selectedFile && (
-            <div className="mt-4 flex justify-center">
-              <button
-                onClick={handleExtraction}
-                disabled={uploadState.isProcessing}
-                className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2"
-              >
-                <DocumentTextIcon className="h-5 w-5" />
-                {uploadState.isProcessing ? 'Processing...' : 'Test Extraction'}
-              </button>
             </div>
-          )}
-        </div>
-
-        {/* Progress */}
-        {uploadState.isProcessing && (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
-              <span className="font-medium text-gray-900">{getStepText(uploadState.currentStep)}</span>
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Implementation</p>
+                  <p className="text-3xl font-bold text-orange-600">{dashboardData.totalImplementation}</p>
+                </div>
+                <ClipboardDocumentListIcon className="h-8 w-8 text-orange-500" />
+              </div>
             </div>
-            <div className="w-full bg-gray-200 rounded-full h-2">
-              <div
-                className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                style={{ width: `${uploadState.progress}%` }}
-              ></div>
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Monitoring</p>
+                  <p className="text-3xl font-bold text-teal-600">{dashboardData.totalMonitoring}</p>
+                </div>
+                <EyeIcon className="h-8 w-8 text-teal-500" />
+              </div>
+            </div>
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Outreach</p>
+                  <p className="text-3xl font-bold text-pink-600">{dashboardData.totalOutreach}</p>
+                </div>
+                <MegaphoneIcon className="h-8 w-8 text-pink-500" />
+              </div>
+            </div>
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Geographic Areas</p>
+                  <p className="text-3xl font-bold text-cyan-600">{dashboardData.totalGeographicAreas}</p>
+                </div>
+                <MapIcon className="h-8 w-8 text-cyan-500" />
+              </div>
+            </div>
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Quality</p>
+                  <p className="text-3xl font-bold text-indigo-600">{dashboardData.overallScore}%</p>
+                </div>
+                <ChartBarIcon className="h-8 w-8 text-indigo-500" />
+              </div>
             </div>
           </div>
         )}
 
+        {/* Upload Area */}
+        <FileUpload
+          selectedFile={selectedFile}
+          uploadState={uploadState}
+          onFileSelect={handleFileSelect}
+          onExtraction={handleExtraction}
+        />
+
+        {/* Progress */}
+        <ProgressIndicator uploadState={uploadState} />
+
         {/* Error */}
-        {uploadState.currentStep === 'error' && uploadState.error && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-            <div className="flex items-center gap-2 mb-2">
-              <ExclamationTriangleIcon className="h-5 w-5 text-red-500" />
-              <span className="font-medium text-red-900">Processing Failed</span>
-            </div>
-            <p className="text-red-700 mb-3">{uploadState.error}</p>
+        <ErrorDisplay
+          uploadState={uploadState}
+          debugInfo={debugInfo}
+          onRetry={handleRetry}
+        />
 
-            {/* Debug Information */}
-            {debugInfo && (
-              <details className="mb-3 bg-red-100 border border-red-300 rounded p-3">
-                <summary className="cursor-pointer text-red-800 font-medium text-sm">
-                  🔍 Debug Information (Click to expand)
-                </summary>
-                <div className="mt-2 space-y-2 text-xs">
-                  <div>
-                    <strong>HTTP Status:</strong> <code>{debugInfo.status}</code>
-                  </div>
-                  <div>
-                    <strong>Response Headers:</strong>
-                    <pre className="bg-red-200 p-2 rounded mt-1 overflow-x-auto">
-                      {JSON.stringify(debugInfo.headers, null, 2)}
-                    </pre>
-                  </div>
-                  {debugInfo.errorDetails && (
-                    <div>
-                      <strong>Parse Error:</strong>
-                      <pre className="bg-red-200 p-2 rounded mt-1 overflow-x-auto">
-                        {JSON.stringify(debugInfo.errorDetails, null, 2)}
-                      </pre>
-                    </div>
-                  )}
-                  <div>
-                    <strong>Raw Response (first 2000 chars):</strong>
-                    <pre className="bg-red-200 p-2 rounded mt-1 max-h-40 overflow-auto text-xs">
-                      {debugInfo.responseText}
-                    </pre>
-                  </div>
-                </div>
-              </details>
-            )}
-
-            <div className="flex gap-2">
-              <button
-                onClick={handleExtraction}
-                className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded text-sm font-medium"
-              >
-                Try Again
-              </button>
-              <button
-                onClick={() => {
-                  setUploadState({
-                    isUploading: false,
-                    isProcessing: false,
-                    progress: 0,
-                    currentStep: 'idle',
-                  });
-                  setSelectedFile(null);
-                  setResults(null);
-                  setDebugInfo(null);
-                }}
-                className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded text-sm font-medium"
-              >
-                Reset
-              </button>
-            </div>
-          </div>
+        {/* Dashboard Charts */}
+        {dashboardData && (
+          <DashboardCharts dashboardData={dashboardData} />
         )}
 
         {/* Results */}
@@ -433,6 +498,149 @@ export default function Home() {
                           {bmp.implementation.cost && (
                             <p className="text-sm text-gray-600 mt-1">
                               Cost: ${bmp.implementation.cost.toLocaleString()}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Implementation Activities */}
+            {results.data.aiExtraction.implementation && results.data.aiExtraction.implementation.length > 0 && (
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Implementation Activities</h3>
+                <div className="space-y-4">
+                  {results.data.aiExtraction.implementation.map((activity) => (
+                    <div key={activity.id} className="border-l-4 border-orange-400 pl-4 py-2">
+                      <div className="flex justify-between items-start gap-4">
+                        <div className="flex-1">
+                          <h4 className="font-medium text-gray-900">{activity.activity}</h4>
+                          <p className="text-gray-700 mt-1">{activity.description}</p>
+                          <div className="flex gap-4 mt-2">
+                            <span className="text-sm text-orange-600 bg-orange-100 px-2 py-1 rounded">
+                              {activity.timeline}
+                            </span>
+                            <span className="text-sm text-blue-600 bg-blue-100 px-2 py-1 rounded">
+                              {activity.responsibleParty}
+                            </span>
+                            <span className="text-sm text-gray-500">
+                              Confidence: {Math.round(activity.confidence * 100)}%
+                            </span>
+                          </div>
+                          {activity.cost && (
+                            <p className="text-sm text-gray-600 mt-1">
+                              Cost: ${activity.cost.toLocaleString()}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Monitoring Metrics */}
+            {results.data.aiExtraction.monitoring && results.data.aiExtraction.monitoring.length > 0 && (
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Monitoring Metrics</h3>
+                <div className="space-y-4">
+                  {results.data.aiExtraction.monitoring.map((metric) => (
+                    <div key={metric.id} className="border-l-4 border-teal-400 pl-4 py-2">
+                      <div className="flex justify-between items-start gap-4">
+                        <div className="flex-1">
+                          <h4 className="font-medium text-gray-900">{metric.parameter}</h4>
+                          <p className="text-gray-700 mt-1">{metric.description}</p>
+                          <div className="flex gap-4 mt-2">
+                            <span className="text-sm text-teal-600 bg-teal-100 px-2 py-1 rounded">
+                              {metric.frequency}
+                            </span>
+                            <span className="text-sm text-purple-600 bg-purple-100 px-2 py-1 rounded">
+                              {metric.location}
+                            </span>
+                            <span className="text-sm text-gray-500">
+                              Confidence: {Math.round(metric.confidence * 100)}%
+                            </span>
+                          </div>
+                          <div className="flex gap-4 mt-1 text-sm text-gray-600">
+                            {metric.method && <span>Method: {metric.method}</span>}
+                            {metric.targetValue && <span>Target: {metric.targetValue} {metric.unit}</span>}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Outreach Activities */}
+            {results.data.aiExtraction.outreach && results.data.aiExtraction.outreach.length > 0 && (
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Outreach Activities</h3>
+                <div className="space-y-4">
+                  {results.data.aiExtraction.outreach.map((activity) => (
+                    <div key={activity.id} className="border-l-4 border-pink-400 pl-4 py-2">
+                      <div className="flex justify-between items-start gap-4">
+                        <div className="flex-1">
+                          <h4 className="font-medium text-gray-900">{activity.activity}</h4>
+                          <p className="text-gray-700 mt-1">{activity.description}</p>
+                          <div className="flex gap-4 mt-2">
+                            <span className="text-sm text-pink-600 bg-pink-100 px-2 py-1 rounded">
+                              {activity.targetAudience}
+                            </span>
+                            <span className="text-sm text-orange-600 bg-orange-100 px-2 py-1 rounded">
+                              {activity.timeline}
+                            </span>
+                            <span className="text-sm text-gray-500">
+                              Confidence: {Math.round(activity.confidence * 100)}%
+                            </span>
+                          </div>
+                          {activity.responsibleParty && (
+                            <p className="text-sm text-gray-600 mt-1">
+                              Responsible: {activity.responsibleParty}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Geographic Areas */}
+            {results.data.aiExtraction.geographicAreas && results.data.aiExtraction.geographicAreas.length > 0 && (
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Geographic Areas</h3>
+                <div className="space-y-4">
+                  {results.data.aiExtraction.geographicAreas.map((area) => (
+                    <div key={area.id} className="border-l-4 border-cyan-400 pl-4 py-2">
+                      <div className="flex justify-between items-start gap-4">
+                        <div className="flex-1">
+                          <h4 className="font-medium text-gray-900">{area.name}</h4>
+                          <p className="text-gray-700 mt-1">{area.description}</p>
+                          <div className="flex gap-4 mt-2">
+                            {area.areaSize && (
+                              <span className="text-sm text-cyan-600 bg-cyan-100 px-2 py-1 rounded">
+                                {area.areaSize} {area.areaUnit}
+                              </span>
+                            )}
+                            {area.priorityLevel && (
+                              <span className="text-sm text-yellow-600 bg-yellow-100 px-2 py-1 rounded">
+                                {area.priorityLevel} priority
+                              </span>
+                            )}
+                            <span className="text-sm text-gray-500">
+                              Confidence: {Math.round(area.confidence * 100)}%
+                            </span>
+                          </div>
+                          {area.watershedSubunit && (
+                            <p className="text-sm text-gray-600 mt-1">
+                              Subunit: {area.watershedSubunit}
                             </p>
                           )}
                         </div>
