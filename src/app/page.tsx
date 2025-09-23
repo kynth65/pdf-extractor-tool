@@ -11,6 +11,7 @@ import FileUpload from '../components/upload/FileUpload';
 import ProgressIndicator from '../components/ui/ProgressIndicator';
 import ErrorDisplay from '../components/ui/ErrorDisplay';
 import ResultsDisplay from '../components/dashboard/ResultsDisplay';
+import DataTabsContainer from '../components/data/DataTabsContainer';
 
 export default function Home() {
   const [uploadState, setUploadState] = useState<UploadState>({
@@ -405,286 +406,59 @@ export default function Home() {
           <DashboardCharts dashboardData={dashboardData} />
         )}
 
-        {/* Results */}
-        {results && results.success && results.data && (
-          <div className="space-y-6">
-            {/* Quality Overview */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                <CheckCircleIcon className="h-6 w-6 text-green-500" />
-                Extraction Results
-              </h2>
-
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-                <div className="text-center p-4 bg-blue-50 rounded-lg">
-                  <div className="text-2xl font-bold text-blue-600">
-                    {results.data.aiExtraction.goals.length}
-                  </div>
-                  <div className="text-sm text-blue-800">Goals Found</div>
-                </div>
-                <div className="text-center p-4 bg-green-50 rounded-lg">
-                  <div className="text-2xl font-bold text-green-600">
-                    {results.data.aiExtraction.bmps.length}
-                  </div>
-                  <div className="text-sm text-green-800">BMPs Found</div>
-                </div>
-                <div className="text-center p-4 bg-purple-50 rounded-lg">
-                  <div className="text-2xl font-bold text-purple-600">
-                    {results.data.aiExtraction.quantitativeData.length}
-                  </div>
-                  <div className="text-sm text-purple-800">Quantitative Data</div>
-                </div>
-                <div className="text-center p-4 bg-yellow-50 rounded-lg">
-                  <div className="text-2xl font-bold text-yellow-600">
-                    {Math.round(results.data.overallQuality.score * 100)}%
-                  </div>
-                  <div className="text-sm text-yellow-800">Quality Score</div>
-                </div>
-              </div>
-
-              {results.data.aiExtraction.documentSummary && (
-                <div className="bg-gray-50 rounded-lg p-4">
-                  <h3 className="font-medium text-gray-900 mb-2">Document Summary</h3>
-                  <p className="text-gray-700">{results.data.aiExtraction.documentSummary}</p>
-                </div>
-              )}
-            </div>
-
-            {/* Goals */}
-            {results.data.aiExtraction.goals.length > 0 && (
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Watershed Goals</h3>
-                <div className="space-y-3">
-                  {results.data.aiExtraction.goals.map((goal) => (
-                    <div key={goal.id} className="border-l-4 border-blue-400 pl-4 py-2">
-                      <div className="flex justify-between items-start gap-4">
-                        <div className="flex-1">
-                          <p className="text-gray-900">{goal.text}</p>
-                          <div className="flex gap-4 mt-1">
-                            <span className="text-sm text-blue-600 bg-blue-100 px-2 py-1 rounded">
-                              {goal.category}
-                            </span>
-                            <span className="text-sm text-gray-500">
-                              Confidence: {Math.round(goal.confidence * 100)}%
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* BMPs */}
-            {results.data.aiExtraction.bmps.length > 0 && (
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Best Management Practices</h3>
-                <div className="space-y-4">
-                  {results.data.aiExtraction.bmps.map((bmp) => (
-                    <div key={bmp.id} className="border-l-4 border-green-400 pl-4 py-2">
-                      <div className="flex justify-between items-start gap-4">
-                        <div className="flex-1">
-                          <h4 className="font-medium text-gray-900">{bmp.name}</h4>
-                          <p className="text-gray-700 mt-1">{bmp.description}</p>
-                          <div className="flex gap-4 mt-2">
-                            <span className="text-sm text-green-600 bg-green-100 px-2 py-1 rounded">
-                              {bmp.category}
-                            </span>
-                            <span className="text-sm text-gray-500">
-                              Confidence: {Math.round(bmp.confidence * 100)}%
-                            </span>
-                          </div>
-                          {bmp.implementation.cost && (
-                            <p className="text-sm text-gray-600 mt-1">
-                              Cost: ${bmp.implementation.cost.toLocaleString()}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Implementation Activities */}
-            {results.data.aiExtraction.implementation && results.data.aiExtraction.implementation.length > 0 && (
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Implementation Activities</h3>
-                <div className="space-y-4">
-                  {results.data.aiExtraction.implementation.map((activity) => (
-                    <div key={activity.id} className="border-l-4 border-orange-400 pl-4 py-2">
-                      <div className="flex justify-between items-start gap-4">
-                        <div className="flex-1">
-                          <h4 className="font-medium text-gray-900">{activity.activity}</h4>
-                          <p className="text-gray-700 mt-1">{activity.description}</p>
-                          <div className="flex gap-4 mt-2">
-                            <span className="text-sm text-orange-600 bg-orange-100 px-2 py-1 rounded">
-                              {activity.timeline}
-                            </span>
-                            <span className="text-sm text-blue-600 bg-blue-100 px-2 py-1 rounded">
-                              {activity.responsibleParty}
-                            </span>
-                            <span className="text-sm text-gray-500">
-                              Confidence: {Math.round(activity.confidence * 100)}%
-                            </span>
-                          </div>
-                          {activity.cost && (
-                            <p className="text-sm text-gray-600 mt-1">
-                              Cost: ${activity.cost.toLocaleString()}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Monitoring Metrics */}
-            {results.data.aiExtraction.monitoring && results.data.aiExtraction.monitoring.length > 0 && (
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Monitoring Metrics</h3>
-                <div className="space-y-4">
-                  {results.data.aiExtraction.monitoring.map((metric) => (
-                    <div key={metric.id} className="border-l-4 border-teal-400 pl-4 py-2">
-                      <div className="flex justify-between items-start gap-4">
-                        <div className="flex-1">
-                          <h4 className="font-medium text-gray-900">{metric.parameter}</h4>
-                          <p className="text-gray-700 mt-1">{metric.description}</p>
-                          <div className="flex gap-4 mt-2">
-                            <span className="text-sm text-teal-600 bg-teal-100 px-2 py-1 rounded">
-                              {metric.frequency}
-                            </span>
-                            <span className="text-sm text-purple-600 bg-purple-100 px-2 py-1 rounded">
-                              {metric.location}
-                            </span>
-                            <span className="text-sm text-gray-500">
-                              Confidence: {Math.round(metric.confidence * 100)}%
-                            </span>
-                          </div>
-                          <div className="flex gap-4 mt-1 text-sm text-gray-600">
-                            {metric.method && <span>Method: {metric.method}</span>}
-                            {metric.targetValue && <span>Target: {metric.targetValue} {metric.unit}</span>}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Outreach Activities */}
-            {results.data.aiExtraction.outreach && results.data.aiExtraction.outreach.length > 0 && (
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Outreach Activities</h3>
-                <div className="space-y-4">
-                  {results.data.aiExtraction.outreach.map((activity) => (
-                    <div key={activity.id} className="border-l-4 border-pink-400 pl-4 py-2">
-                      <div className="flex justify-between items-start gap-4">
-                        <div className="flex-1">
-                          <h4 className="font-medium text-gray-900">{activity.activity}</h4>
-                          <p className="text-gray-700 mt-1">{activity.description}</p>
-                          <div className="flex gap-4 mt-2">
-                            <span className="text-sm text-pink-600 bg-pink-100 px-2 py-1 rounded">
-                              {activity.targetAudience}
-                            </span>
-                            <span className="text-sm text-orange-600 bg-orange-100 px-2 py-1 rounded">
-                              {activity.timeline}
-                            </span>
-                            <span className="text-sm text-gray-500">
-                              Confidence: {Math.round(activity.confidence * 100)}%
-                            </span>
-                          </div>
-                          {activity.responsibleParty && (
-                            <p className="text-sm text-gray-600 mt-1">
-                              Responsible: {activity.responsibleParty}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Geographic Areas */}
-            {results.data.aiExtraction.geographicAreas && results.data.aiExtraction.geographicAreas.length > 0 && (
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Geographic Areas</h3>
-                <div className="space-y-4">
-                  {results.data.aiExtraction.geographicAreas.map((area) => (
-                    <div key={area.id} className="border-l-4 border-cyan-400 pl-4 py-2">
-                      <div className="flex justify-between items-start gap-4">
-                        <div className="flex-1">
-                          <h4 className="font-medium text-gray-900">{area.name}</h4>
-                          <p className="text-gray-700 mt-1">{area.description}</p>
-                          <div className="flex gap-4 mt-2">
-                            {area.areaSize && (
-                              <span className="text-sm text-cyan-600 bg-cyan-100 px-2 py-1 rounded">
-                                {area.areaSize} {area.areaUnit}
-                              </span>
-                            )}
-                            {area.priorityLevel && (
-                              <span className="text-sm text-yellow-600 bg-yellow-100 px-2 py-1 rounded">
-                                {area.priorityLevel} priority
-                              </span>
-                            )}
-                            <span className="text-sm text-gray-500">
-                              Confidence: {Math.round(area.confidence * 100)}%
-                            </span>
-                          </div>
-                          {area.watershedSubunit && (
-                            <p className="text-sm text-gray-600 mt-1">
-                              Subunit: {area.watershedSubunit}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Raw Text Preview */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Raw Text Quality</h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                <div className="text-center">
-                  <div className="text-lg font-semibold text-gray-900">
-                    {Math.round(results.data.pdfExtraction.qualityMetrics.textQuality * 100)}%
-                  </div>
-                  <div className="text-sm text-gray-500">Text Quality</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-lg font-semibold text-gray-900">
-                    {results.data.pdfExtraction.qualityMetrics.wordCount.toLocaleString()}
-                  </div>
-                  <div className="text-sm text-gray-500">Words Extracted</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-lg font-semibold text-gray-900">
-                    {results.data.pdfExtraction.metadata.pageCount}
-                  </div>
-                  <div className="text-sm text-gray-500">Pages</div>
-                </div>
-              </div>
-              <details className="mt-4">
-                <summary className="cursor-pointer text-blue-600 hover:text-blue-800 font-medium">
-                  View Raw Text Preview (first 1000 characters)
-                </summary>
-                <div className="mt-2 p-4 bg-gray-50 rounded border text-sm font-mono text-gray-700 max-h-64 overflow-y-auto">
-                  {results.data.pdfExtraction.processedText.substring(0, 1000)}
-                  {results.data.pdfExtraction.processedText.length > 1000 && '...'}
-                </div>
-              </details>
+        {/* Document Summary */}
+        {results && results.success && results.data && results.data.aiExtraction.documentSummary && (
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mt-8">
+            <h2 className="text-xl font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <CheckCircleIcon className="h-6 w-6 text-green-500" />
+              Document Summary
+            </h2>
+            <div className="bg-gray-50 rounded-lg p-4">
+              <p className="text-gray-700">{results.data.aiExtraction.documentSummary}</p>
             </div>
           </div>
+        )}
+
+        {/* Data Tabs */}
+        {results && results.success && results.data && (
+          <DataTabsContainer results={results} />
+        )}
+
+        {/* Raw Text Quality Section */}
+        {results && results.success && results.data && (
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mt-8">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Raw Text Quality</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+              <div className="text-center">
+                <div className="text-lg font-semibold text-gray-900">
+                  {Math.round(results.data.pdfExtraction.qualityMetrics.textQuality * 100)}%
+                </div>
+                <div className="text-sm text-gray-500">Text Quality</div>
+              </div>
+              <div className="text-center">
+                <div className="text-lg font-semibold text-gray-900">
+                  {results.data.pdfExtraction.qualityMetrics.wordCount.toLocaleString()}
+                </div>
+                <div className="text-sm text-gray-500">Words Extracted</div>
+              </div>
+              <div className="text-center">
+                <div className="text-lg font-semibold text-gray-900">
+                  {results.data.pdfExtraction.metadata.pageCount}
+                </div>
+                <div className="text-sm text-gray-500">Pages</div>
+              </div>
+            </div>
+            <details className="mt-4">
+              <summary className="cursor-pointer text-blue-600 hover:text-blue-800 font-medium">
+                View Raw Text Preview (first 1000 characters)
+              </summary>
+              <div className="mt-2 p-4 bg-gray-50 rounded border text-sm font-mono text-gray-700 max-h-64 overflow-y-auto">
+                {results.data.pdfExtraction.processedText.substring(0, 1000)}
+                {results.data.pdfExtraction.processedText.length > 1000 && '...'}
+              </div>
+            </details>
+          </div>
+
         )}
 
         {/* Instructions */}

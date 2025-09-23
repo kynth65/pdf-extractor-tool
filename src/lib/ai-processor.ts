@@ -487,10 +487,11 @@ ${text}
     if (jsonData) {
       // Parse goals with enhanced schema
       if (jsonData.goals && Array.isArray(jsonData.goals)) {
-        for (const item of jsonData.goals) {
+        for (let i = 0; i < jsonData.goals.length; i++) {
+          const item = jsonData.goals[i];
           if (item.text && item.category) {
             goals.push({
-              id: `goal_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+              id: `goal_${i}`,
               text: item.text,
               category: item.category,
               confidence: item.confidence || 0.8,
@@ -513,10 +514,11 @@ ${text}
 
       // Parse BMPs with enhanced schema
       if (jsonData.bmps && Array.isArray(jsonData.bmps)) {
-        for (const item of jsonData.bmps) {
+        for (let i = 0; i < jsonData.bmps.length; i++) {
+          const item = jsonData.bmps[i];
           if (item.name && item.category) {
             bmps.push({
-              id: `bmp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+              id: `bmp_${i}`,
               name: item.name,
               description: item.description || item.name,
               category: item.category as BMPCategory,
@@ -559,10 +561,11 @@ ${text}
 
       // Parse implementation activities with enhanced schema
       if (jsonData.implementation && Array.isArray(jsonData.implementation)) {
-        for (const item of jsonData.implementation) {
+        for (let i = 0; i < jsonData.implementation.length; i++) {
+          const item = jsonData.implementation[i];
           if (item.activity) {
             implementation.push({
-              id: `impl_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+              id: `impl_${i}`,
               activity: item.activity,
               description: item.description || item.activity,
               timeline: item.timeline || "Not specified",
@@ -581,10 +584,11 @@ ${text}
 
       // Parse monitoring metrics with enhanced schema
       if (jsonData.monitoring && Array.isArray(jsonData.monitoring)) {
-        for (const item of jsonData.monitoring) {
+        for (let i = 0; i < jsonData.monitoring.length; i++) {
+          const item = jsonData.monitoring[i];
           if (item.parameter) {
             monitoring.push({
-              id: `monitor_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+              id: `monitor_${i}`,
               parameter: item.parameter,
               description: item.description || item.parameter,
               frequency: item.frequency || "Not specified",
@@ -605,10 +609,11 @@ ${text}
 
       // Parse outreach activities with enhanced schema
       if (jsonData.outreach && Array.isArray(jsonData.outreach)) {
-        for (const item of jsonData.outreach) {
+        for (let i = 0; i < jsonData.outreach.length; i++) {
+          const item = jsonData.outreach[i];
           if (item.activity) {
             outreach.push({
-              id: `outreach_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+              id: `outreach_${i}`,
               activity: item.activity,
               description: item.description || item.activity,
               targetAudience: item.targetAudience || "Not specified",
@@ -627,10 +632,11 @@ ${text}
 
       // Parse geographic areas with enhanced schema
       if (jsonData.geographicAreas && Array.isArray(jsonData.geographicAreas)) {
-        for (const item of jsonData.geographicAreas) {
+        for (let i = 0; i < jsonData.geographicAreas.length; i++) {
+          const item = jsonData.geographicAreas[i];
           if (item.name) {
             geographicAreas.push({
-              id: `geo_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+              id: `geo_${i}`,
               name: item.name,
               description: item.description || item.name,
               areaSize: item.areaSize,
