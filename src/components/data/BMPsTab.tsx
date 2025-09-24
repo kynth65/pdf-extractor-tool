@@ -38,13 +38,16 @@ export default function BMPsTab({ bmps }: BMPsTabProps) {
     other: "Other Practices",
   };
 
-  const categoryColors: Record<string, string> = {
-    agricultural: "green",
-    structural: "blue",
-    management: "yellow",
-    vegetative: "emerald",
-    urban_stormwater: "cyan",
-    other: "gray",
+  const getCategoryClasses = (category: string) => {
+    const classes: Record<string, { border: string; bg: string; badge: string }> = {
+      agricultural: { border: 'border-green-400', bg: 'bg-green-50', badge: 'text-green-700 bg-green-100' },
+      structural: { border: 'border-blue-400', bg: 'bg-blue-50', badge: 'text-blue-700 bg-blue-100' },
+      management: { border: 'border-yellow-400', bg: 'bg-yellow-50', badge: 'text-yellow-700 bg-yellow-100' },
+      vegetative: { border: 'border-emerald-400', bg: 'bg-emerald-50', badge: 'text-emerald-700 bg-emerald-100' },
+      urban_stormwater: { border: 'border-cyan-400', bg: 'bg-cyan-50', badge: 'text-cyan-700 bg-cyan-100' },
+      other: { border: 'border-gray-400', bg: 'bg-gray-50', badge: 'text-gray-700 bg-gray-100' },
+    };
+    return classes[category] || classes.other;
   };
 
   return (
@@ -60,7 +63,7 @@ export default function BMPsTab({ bmps }: BMPsTabProps) {
       </div>
 
       {Object.entries(bmpsByCategory).map(([category, categoryBMPs]) => {
-        const color = categoryColors[category] || "gray";
+        const classes = getCategoryClasses(category);
         return (
           <div key={category} className="space-y-3">
             <h4 className="font-medium text-gray-800 border-b border-gray-200 pb-2">
@@ -77,7 +80,7 @@ export default function BMPsTab({ bmps }: BMPsTabProps) {
               {categoryBMPs.map((bmp) => (
                 <div
                   key={bmp.id}
-                  className={`border-l-4 border-${color}-400 pl-4 py-4 bg-${color}-50 rounded-r-lg`}
+                  className={`border-l-4 ${classes.border} pl-4 py-4 ${classes.bg} rounded-r-lg`}
                 >
                   <div className="space-y-3">
                     <div>
@@ -87,13 +90,13 @@ export default function BMPsTab({ bmps }: BMPsTabProps) {
                       <p className="text-gray-700 mt-1">{bmp.description}</p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
                       <div>
                         <span className="font-medium text-gray-600">
                           Category:
                         </span>
                         <span
-                          className={`ml-2 px-2 py-1 rounded text-${color}-700 bg-${color}-100`}
+                          className={`ml-2 px-2 py-1 rounded ${classes.badge}`}
                         >
                           {categoryLabels[category] ||
                             category.replace(/_/g, " ")}
@@ -119,15 +122,6 @@ export default function BMPsTab({ bmps }: BMPsTabProps) {
                           </span>
                         </div>
                       )}
-
-                      <div>
-                        <span className="font-medium text-gray-600">
-                          BMP ID:
-                        </span>
-                        <span className="ml-2 text-gray-500 font-mono text-xs">
-                          {bmp.id}
-                        </span>
-                      </div>
                     </div>
 
                     {bmp.effectiveness &&

@@ -198,7 +198,7 @@ ${text.substring(0, 4000)}
   }
 
   /**
-   * Generate summary AND extract all data in one function using comprehensive extraction instructions
+   * Generate summary AND extract all data using SYSTEMATIC TWO-STEP AI calling approach
    */
   private async generateSummaryAndExtractData(
     text: string
@@ -212,200 +212,339 @@ ${text.substring(0, 4000)}
     outreach: OutreachActivity[];
     geographicAreas: GeographicArea[];
   }> {
-    console.log("🚀 COMBINED FUNCTION - Using comprehensive watershed extraction instructions");
+    console.log("🚀 SYSTEMATIC TWO-STEP AI PROCESS - Starting comprehensive extraction");
 
-    const combinedPrompt = `
-TASK: Extract ALL data from watershed document comprehensively using these detailed instructions.
+    const step1ExtractionPrompt = `
+SYSTEMATIC EXTRACTION METHODOLOGY FOR UNSTRUCTURED AGRICULTURAL DOCUMENTS:
 
-CRITICAL REQUIREMENTS:
-- Process ENTIRE document - never truncate or skip sections
-- Extract each item individually - no consolidation
-- Include confidence scores (0-1) for each item
-- Cite source location (page/section) when possible
-- Be systematic and thorough - missing data significantly reduces accuracy
+PHASE 1: DOCUMENT UNDERSTANDING
+1. Identify document type and purpose (plan, report, assessment, guidelines, etc.)
+2. Note document structure (structured sections vs unstructured narrative)
+3. Identify completeness level (draft, final, partial)
+4. Understand context: Look for introductory paragraphs that explain document purpose
 
-PART 1: SUMMARY (2-3 sentences max)
-Focus on: Main watershed/location, Primary goals, Key management approaches
+PHASE 2: COMPREHENSIVE SCANNING - READ ENTIRE DOCUMENT
+1. Read ALL text thoroughly - unstructured documents hide data in narrative paragraphs
+2. Identify ALL numbered/bulleted lists, embedded tables, and data within text
+3. Locate ALL numerical data wherever it appears (percentages, costs, areas, measurements)
+4. Mark ALL mentions of: goals, objectives, practices, activities, implementation plans, monitoring
+5. Note context around each data point - surrounding sentences provide meaning
 
-PART 2: SYSTEMATIC DATA EXTRACTION
+PHASE 3: CONTEXT-AWARE EXTRACTION - Process ENTIRE document with surrounding context
+For EACH category, extract EVERY instance WITH 2-3 sentences of surrounding context:
 
-Follow this EXTRACTION STRATEGY:
-1. Scan entire document systematically, section by section
-2. Check tables, lists, appendices, and body text thoroughly
-3. Look for keywords: goal, objective, BMP, practice, implement, monitor, target, reduce
-4. Extract exact quotes for goals and specific values
-5. Include ALL instances - completeness over brevity
-6. Look for numbered lists (1., 2., 3...), bullet points (•, -, *), and tables
-7. Don't stop at first few items - continue through entire document
+GOALS EXTRACTION PROTOCOL:
+→ Search patterns: "goal", "objective", "target", "aim", "purpose", "reduce", "increase", "achieve", "improve"
+→ Extract WITH CONTEXT: Read sentences before and after to understand full meaning
+→ Capture: exact statement + context explaining why/how/when
+→ Confidence scoring:
+  * 0.9-1.0: Clear goals with specific targets and context
+  * 0.7-0.9: Goals mentioned in narrative with measurable outcomes
+  * 0.5-0.7: Implied objectives from context clues
+→ Source tracking: Page/paragraph location + surrounding text
 
-GOALS - Extract EVERY INDIVIDUAL goal statement:
-- Specific reduction targets (e.g., "Reduce sediment loading by 65%")
-- Water quality objectives (e.g., "Achieve 80% reduction in phosphorus loads")
-- Implementation targets (e.g., "Implement conservation practices on 2,400 acres")
-- Water quality standards and criteria
-- TMDL targets and requirements
-- Mission statements and objectives
-- Look in executive summaries, goal sections, and conclusion chapters
+MANAGEMENT PRACTICES (BMPs) EXTRACTION PROTOCOL:
+→ Search patterns: "practice", "method", "technique", "approach", "strategy", "management", "conservation", "implementation"
+→ Look for: Agricultural practices, conservation methods, land management techniques
+→ Categories: agricultural, structural, conservation, land use, soil/water management
+→ Extract WITH CONTEXT: Practice name + how it's described + what it achieves
+→ Confidence scoring:
+  * 0.9-1.0: Named practices with clear implementation details
+  * 0.7-0.9: Practices described in context with partial specifications
+  * 0.5-0.7: General techniques mentioned without full details
+→ Source tracking: Location + context sentences
 
-BMPS - Extract EVERY INDIVIDUAL BMP mentioned:
-- Agricultural practices (cover crops, conservation tillage, riparian buffers)
-- Structural practices (tail-water recovery, water control structures, detention basins)
-- Management practices (land leveling, two-stage ditch, nutrient management)
-- Urban practices (rain gardens, permeable pavement, green roofs)
-- Numbers/quantities (e.g., "45 structural BMPs", "30 water control structures")
-- Look in practice lists, implementation sections, and technical descriptions
+IMPLEMENTATION EXTRACTION PROTOCOL - EXTRACT EVERY IMPLEMENTATION ACTIVITY:
+→ Search patterns to find ALL implementation activities:
+  * Action verbs: "implement", "install", "construct", "establish", "apply", "conduct", "perform", "deploy"
+  * Construction: "build", "create", "develop", "design", "retrofit", "upgrade", "modify"
+  * Installation: "place", "set up", "erect", "assemble", "position"
+  * Agricultural: "plant", "seed", "till", "fertilize", "apply [practice]", "adopt [method]"
+  * Timeline indicators: "by [year]", "in year 1", "phase 1", "schedule", "planned for", "during [period]"
+  * Scope indicators: "on X acres", "at Y sites", "for Z farms", quantity mentions
 
-IMPLEMENTATION ACTIVITIES - Extract EVERY implementation action:
-- Specific installation activities (e.g., "Install 50 rain gardens by 2025")
-- Construction projects (e.g., "Establish buffer strips along 10 miles of stream")
-- Educational activities (e.g., "Conduct farmer education workshops")
-- Regulatory activities (e.g., "Develop ordinances for stormwater management")
-- Timeline-specific activities and milestones
-- Budget and funding activities
+→ Extract EACH implementation activity SEPARATELY - DO NOT consolidate:
+  * If document mentions "Install buffer strips, construct wetlands, establish cover crops" → extract 3 separate activities
+  * If mentions "Year 1: rain gardens, Year 2: detention basins, Year 3: bioswales" → extract 3 separate activities
+  * If mentions "Site A: practice 1, Site B: practice 2, Site C: practice 3" → extract 3 separate activities
+  * If lists "Install 50 BMPs including: 20 buffers, 15 wetlands, 15 basins" → extract at least 3 activities (one per BMP type)
+  * NEVER group multiple distinct activities into one implementation entry
 
-MONITORING - Extract EVERY monitoring activity:
-- Water quality monitoring (parameters, frequency, locations)
-- BMP effectiveness monitoring (performance assessment methods)
-- Parameter-specific monitoring (nitrogen, phosphorus, sediment levels)
-- Sampling protocols and schedules
-- Data collection efforts and reporting requirements
-- Baseline establishment activities
+→ Look for implementation data in:
+  * Implementation schedules and timelines
+  * Action plans and work plans
+  * Tables with activities, timelines, costs, responsible parties
+  * Budget tables (each line item may be separate activity)
+  * Project phases and milestones
+  * Site-specific implementation plans
+  * Appendices with detailed activity lists
 
-OUTREACH - Extract EVERY education/outreach activity:
-- Stakeholder engagement (meetings, workshops, committees)
-- Educational programs (training sessions, certification programs)
-- Public awareness activities (campaigns, materials, events)
-- Technical assistance and capacity building
-- Communication strategies and media outreach
+→ Extract WITH FULL CONTEXT for each activity:
+  * Activity: EXACTLY what will be implemented (specific action + specific practice/structure)
+  * Description: Full implementation details with context from document
+  * Timeline: When it will happen (year, phase, deadline, duration)
+  * Responsible Party: Who will implement it (organization, agency, landowner)
+  * Estimated Cost: ONLY if cost is in SAME context as THIS activity (see cost rules below)
+  * Priority: High/medium/low if specified
+  * Location: Where it will be implemented if mentioned
+  * Quantity/Scale: How many, how much area (e.g., "50 acres", "10 structures")
 
-GEOGRAPHIC AREAS - Extract EVERY geographic location/area:
-- Watershed subunits and drainage areas
-- Priority areas and focus zones
-- Land use zones and development areas
-- HUC watersheds and water body names
-- Counties, cities, municipalities, and specific locations
-- Size information (acres, square miles) when available
+→ Confidence scoring:
+  * 0.9-1.0: Specific activities with clear timeline, responsible party, and location
+  * 0.7-0.9: Activities mentioned with partial implementation details
+  * 0.5-0.7: General implementation references without full specifications
 
-QUANTITATIVE DATA - Extract EVERY number with context:
-- Percentages (reduction targets, effectiveness rates)
-- Areas (acres, square miles, implementation coverage)
-- Counts (number of BMPs, practices, activities)
-- Costs (implementation costs, total budgets, unit costs)
-- Water quality values (concentrations, loads, standards)
-- Timeline values (years, deadlines, duration)
+⚠️ CRITICAL IMPLEMENTATION EXTRACTION RULES:
+✗ NEVER consolidate multiple activities into one implementation entry
+✗ NEVER consolidate activities across different years/phases
+✗ NEVER consolidate activities at different locations
+✗ NEVER limit extraction - if 100 activities listed, extract all 100
+✓ Extract each distinct action as SEPARATE implementation activity
+✓ Extract each year/phase as SEPARATE activities if they involve different actions
+✓ Extract each location-specific activity separately
+✓ Include quantity/scale for EACH activity when available
 
-OUTPUT FORMAT: Summary first, then JSON with confidence scores and source citations:
+⚠️ CRITICAL - COST ATTRIBUTION (PREVENT HALLUCINATION):
+→ ONLY include cost if it's DIRECTLY mentioned in the SAME sentence/paragraph as the activity
+→ NEVER assign costs from other projects/activities to this implementation
+→ If cost is unclear or from different context, leave estimatedCost EMPTY
+→ If budget table lists multiple activities with costs, extract EACH as separate implementation with its specific cost
+→ Better to have NO cost than WRONG cost - accuracy over completeness for costs
+→ Each cost must be verifiable from the immediate context of that activity
+
+MONITORING EXTRACTION PROTOCOL - EXTRACT EVERY MONITORING ACTIVITY:
+→ Search patterns to find ALL monitoring references:
+  * Monitoring verbs: "monitor", "measure", "track", "assess", "evaluate", "test", "sample", "analyze"
+  * Data collection: "collect data", "record", "survey", "inspect", "observe", "document"
+  * Quality terms: "water quality monitoring", "soil testing", "yield monitoring", "performance tracking"
+  * Parameters: nutrient levels, sediment, pH, temperature, flow rates, concentrations, yields
+  * Equipment: sensors, gauges, meters, sampling equipment, monitoring stations
+  * Frequency indicators: "monthly", "quarterly", "annually", "continuous", "before/after"
+
+→ Extract EACH monitoring activity SEPARATELY - DO NOT consolidate:
+  * If document mentions "monitor nitrogen, phosphorus, sediment" → extract 3 separate monitoring metrics
+  * If mentions "Sample sites 1, 2, 3, 4, 5" → extract 5 separate monitoring activities (one per site)
+  * If mentions "quarterly water testing, annual soil testing" → extract 2 separate activities
+  * NEVER group multiple parameters/locations into one monitoring entry
+
+→ Look for monitoring data in:
+  * Monitoring plans and schedules
+  * Tables with parameters, frequencies, methods
+  * Success metrics and evaluation criteria
+  * Data collection protocols
+  * Reporting requirements
+  * Baseline and target value tables
+  * Quality assurance sections
+
+→ Extract WITH FULL CONTEXT for each monitoring activity:
+  * Parameter: EXACTLY what is being monitored (nitrogen, sediment, crop yield, water pH)
+  * Description: Full monitoring program details
+  * Frequency: How often (daily, weekly, monthly, quarterly, annually, continuous)
+  * Method: Measurement approach, protocol, equipment used
+  * Location(s): WHERE monitoring occurs (list ALL locations separately if multiple)
+  * Baseline: Existing/current value if mentioned
+  * Target: Goal value or success threshold
+  * Purpose: Why this parameter is monitored (track goal, assess BMP effectiveness)
+
+→ Confidence scoring:
+  * 0.9-1.0: Specific parameters with clear frequency, method, and location
+  * 0.7-0.9: Parameters mentioned with partial monitoring details
+  * 0.5-0.7: General monitoring references without full specifications
+
+⚠️ CRITICAL MONITORING EXTRACTION RULES:
+✗ NEVER consolidate multiple parameters into one monitoring entry
+✗ NEVER consolidate multiple locations into one monitoring entry
+✗ NEVER skip parameters mentioned in tables or lists - extract ALL
+✗ NEVER limit extraction - if 30 parameters monitored, extract all 30
+✓ Extract each parameter as SEPARATE monitoring metric
+✓ Extract each location as SEPARATE monitoring activity (or list all in locations array)
+✓ Include baseline AND target values when available
+✓ Extract monitoring even if incomplete details - context is valuable
+
+QUANTITATIVE DATA EXTRACTION PROTOCOL - CRITICAL FOR UNSTRUCTURED DOCS:
+→ Extract ALL numbers found ANYWHERE with their FULL surrounding context (2-3 sentences)
+→ Types: percentages, areas, costs, measurements, counts, rates, yields, concentrations
+→ Context is KEY: Read before/after sentences to understand what number represents
+→ Link to related goals/practices by understanding narrative flow
+→ Confidence scoring: 0.9+ for explicit stated values, 0.7+ for values in context, 0.5+ for implied values
+
+⚠️ ANTI-HALLUCINATION RULES:
+→ ONLY extract numbers that ACTUALLY exist in the document
+→ NEVER make up or estimate values
+→ relatedTo field: ONLY fill if the relationship is EXPLICIT in the text
+→ If unsure what a number relates to, describe context clearly - don't guess
+
+OUTREACH/EDUCATION EXTRACTION PROTOCOL:
+→ Search patterns: "education", "outreach", "training", "workshop", "engagement", "communication", "awareness", "extension"
+→ Extract WITH CONTEXT: activity purpose + target audience + delivery method + expected outcomes
+→ Look in narrative descriptions, not just formal sections
+
+GEOGRAPHIC AREAS EXTRACTION PROTOCOL - EXTRACT EVERY LOCATION MENTION:
+→ Search patterns to find ALL geographic references:
+  * Location names: county, city, town, village, municipality, region, district names
+  * Area descriptors: "area", "site", "zone", "section", "parcel", "tract", "field"
+  * Agricultural: farm names, ranch names, field IDs, plot numbers, land units
+  * Water bodies: watershed names, river names, creek names, basin names, HUC codes
+  * Administrative: township, range, section numbers, GPS coordinates
+  * Descriptive: "north area", "south region", "upper watershed", "priority zone 1"
+  * In tables: location columns, area columns, site lists
+  * In maps/figures: area labels, zone designations
+
+→ Extract EACH location SEPARATELY - DO NOT consolidate:
+  * If document mentions "County A, County B, County C" → extract 3 separate geographic areas
+  * If mentions "Site 1, Site 2, Site 3, Site 4" → extract 4 separate areas
+  * If mentions "northern area, southern area, eastern zone" → extract 3 separate areas
+  * NEVER group multiple locations into one entry
+
+→ Look for geographic data in:
+  * Introductory sections (project area descriptions)
+  * Implementation sections (where activities occur)
+  * Tables with location/site columns
+  * Maps and figure captions
+  * Appendices with site lists
+  * Narrative paragraphs describing locations
+
+→ Extract WITH FULL CONTEXT for each area:
+  * Exact name/designation from document
+  * Type: watershed, county, site, zone, field, farm, etc.
+  * Size if mentioned (acres, square miles, hectares)
+  * Characteristics: soil type, land use, priority level
+  * What happens there: which BMPs/activities planned for this area
+
+→ Confidence scoring:
+  * 0.9-1.0: Named locations with clear boundaries/size
+  * 0.7-0.9: Descriptive areas with context (e.g., "priority agricultural areas")
+  * 0.5-0.7: General location references (e.g., "affected areas")
+
+⚠️ CRITICAL GEOGRAPHIC EXTRACTION RULES:
+✗ NEVER consolidate multiple locations into one geographic area
+✗ NEVER skip locations mentioned in passing - extract ALL
+✗ NEVER limit extraction - if 20 sites mentioned, extract all 20
+✓ Extract each county/city/site/zone/field as SEPARATE geographic area
+✓ Include size/acreage for EACH area when available
+✓ Extract even vague geographic references with context
+
+CRITICAL REQUIREMENTS FOR UNSTRUCTURED DOCUMENTS:
+✓ Read ENTIRE document completely - unstructured docs hide data in narrative paragraphs
+✓ Extract items INDIVIDUALLY with their surrounding context (2-3 sentences)
+✓ Context is EVERYTHING - numbers and practices mean nothing without surrounding text
+✓ Assign confidence score (0-1) based on context clarity and information completeness
+✓ Note source location (page/paragraph) and include context snippet for EACH item
+✓ Continue until EVERY paragraph processed - don't skip narrative sections
+✓ For unstructured docs: Read between the lines, infer relationships from narrative flow
+
+⚠️ MANDATORY ANTI-HALLUCINATION RULES:
+✗ NEVER assign values (costs, areas, quantities) to items unless DIRECTLY stated together
+✗ NEVER make up data - if not in document, don't extract it
+✗ NEVER stop extraction early - extract EVERY matching item, no limits
+✗ NEVER consolidate items - extract each instance separately
+✗ NEVER skip sections - process entire document thoroughly
+
+EXTRACTION COMPLETENESS REQUIREMENT:
+→ There is NO LIMIT on how many items you can extract
+→ Extract 5 goals? Keep looking for more. 10? Keep going. 50? Extract all 50.
+→ Same for BMPs, implementation activities, ALL categories
+→ Only stop when you've processed the ENTIRE document
+→ Thoroughness is MORE important than speed
+
+OUTPUT FORMAT - Extract ALL items, no limits:
 
 EXTRACTED_DATA_JSON:
 {
-  "summary": "2-3 sentence document summary",
+  "documentType": "implementation plan|TMDL|assessment|other",
+  "completenessLevel": "complete|partial|draft",
+  "summary": "2-3 sentence overview",
   "goals": [
-    {
-      "text": "exact goal statement from document",
-      "category": "water_quality|reduction_target|implementation|regulatory",
-      "targetValue": "number if quantifiable",
-      "targetUnit": "unit if applicable",
-      "timeline": "deadline if mentioned",
-      "confidence": 0.9,
-      "source": "Section 3.2 or Page 15"
-    }
+    {"text": "exact text from document", "category": "...", "targetValue": ..., "targetUnit": "...", "timeline": "...", "confidence": 0.0-1.0, "source": "page/section"}
+    // Extract EVERY goal - if there are 50, include all 50
   ],
   "bmps": [
-    {
-      "name": "practice name",
-      "description": "detailed description from document",
-      "category": "agricultural|structural|urban|riparian",
-      "quantity": "number if specified",
-      "targetArea": "acres/miles if specified",
-      "confidence": 0.8,
-      "source": "Page 15 or Section 4.1"
-    }
+    {"name": "practice name", "description": "full context", "category": "...", "quantity": "...", "targetArea": "...", "confidence": 0.0-1.0, "source": "..."}
+    // Extract EVERY practice mentioned - no limit
   ],
   "implementation": [
     {
-      "activity": "specific action from document",
-      "description": "full implementation details",
-      "timeline": "start-end dates or deadline",
-      "responsibleParty": "implementing organization",
-      "estimatedCost": "dollar amount if mentioned",
-      "priority": "high|medium|low if specified",
+      "activity": "Install riparian buffer strips",
+      "description": "Establish native vegetation buffers along 5 miles of stream",
+      "timeline": "Year 1 (2024)",
+      "responsibleParty": "County Conservation District",
+      "estimatedCost": "$125,000",
+      "priority": "high",
+      "confidence": 0.95,
+      "source": "page 15, implementation table"
+    },
+    {
+      "activity": "Construct detention basins",
+      "description": "Build 3 stormwater detention basins in priority areas",
+      "timeline": "Year 2 (2025)",
+      "responsibleParty": "Engineering Dept",
+      "estimatedCost": "$450,000",
+      "priority": "high",
+      "confidence": 0.9,
+      "source": "page 15, implementation table"
+    },
+    {
+      "activity": "Establish cover crops on agricultural lands",
+      "description": "Implement cover crop program on 500 acres",
+      "timeline": "Ongoing, starting 2024",
+      "responsibleParty": "Farm Bureau",
+      "estimatedCost": "$75,000",
+      "priority": "medium",
       "confidence": 0.85,
-      "source": "Implementation Plan section"
+      "source": "page 16"
     }
+    // Extract EVERY activity separately - if 100 activities listed, include all 100
+    // NEVER consolidate multiple activities into one entry
+    // Each year/phase/location = separate entry if different activity
   ],
   "monitoring": [
-    {
-      "parameter": "what is measured (e.g., nitrogen, sediment)",
-      "description": "monitoring program details",
-      "frequency": "how often (quarterly, annually)",
-      "method": "measurement approach or protocol",
-      "locations": ["monitoring station names"],
-      "baseline": "existing value if mentioned",
-      "target": "goal value if specified",
-      "confidence": 0.9,
-      "source": "Monitoring section"
-    }
+    {"parameter": "Nitrogen levels", "description": "Monitor total nitrogen in runoff", "frequency": "monthly", "method": "laboratory analysis", "locations": ["Site A", "Site B"], "baseline": "15 mg/L", "target": "10 mg/L", "confidence": 0.95, "source": "page 12"},
+    {"parameter": "Phosphorus concentration", "description": "Track phosphorus reduction", "frequency": "quarterly", "method": "grab samples", "locations": ["Outlet 1"], "baseline": "2.5 mg/L", "target": "1.2 mg/L", "confidence": 0.9, "source": "page 12"},
+    {"parameter": "Sediment load", "description": "Measure sediment in waterways", "frequency": "after storm events", "method": "turbidity meter", "locations": ["Creek inlet", "Creek outlet"], "baseline": "...", "target": "...", "confidence": 0.85, "source": "page 13"}
+    // Extract EVERY parameter separately - if monitoring 20 parameters, include all 20
+    // NEVER consolidate multiple parameters into one entry
   ],
-  "outreach": [
-    {
-      "activity": "engagement activity name",
-      "targetAudience": "who is targeted",
-      "description": "activity details and purpose",
-      "timeline": "when activity occurs",
-      "deliverables": "expected outcomes or products",
-      "confidence": 0.8,
-      "source": "Outreach Plan section"
-    }
-  ],
+  "outreach": [{"activity": "...", "targetAudience": "...", "description": "...", "timeline": "...", "deliverables": "...", "confidence": 0.0-1.0, "source": "..."}],
   "geographicAreas": [
-    {
-      "name": "area name from document",
-      "type": "watershed|subbasin|priority_area|county",
-      "description": "area characteristics",
-      "areaSize": 1200,
-      "areaUnit": "acres|square_miles",
-      "huc": "HUC code if available",
-      "confidence": 0.9,
-      "source": "Geographic description section"
-    }
+    {"name": "County A", "type": "county", "description": "...", "areaSize": ..., "areaUnit": "...", "huc": "...", "confidence": 0.0-1.0, "source": "..."},
+    {"name": "County B", "type": "county", "description": "...", "areaSize": ..., "areaUnit": "...", "huc": "...", "confidence": 0.0-1.0, "source": "..."},
+    {"name": "Site 1", "type": "implementation_site", "description": "...", "areaSize": ..., "areaUnit": "...", "confidence": 0.0-1.0, "source": "..."}
+    // Extract EVERY location separately - if 15 sites mentioned, include all 15
+    // NEVER consolidate multiple locations into one entry
   ],
   "quantData": [
-    {
-      "value": 65,
-      "unit": "percent|acres|dollars|tons|mg/L",
-      "context": "what this number represents",
-      "type": "reduction_target|baseline|cost|area|concentration",
-      "relatedTo": "which goal/BMP this relates to",
-      "confidence": 0.95,
-      "source": "Table 3 or Section 2.1"
-    }
+    {"value": ..., "unit": "...", "context": "2-3 sentences of surrounding text", "type": "...", "relatedTo": "ONLY if relationship is explicit, else empty", "confidence": 0.0-1.0, "source": "..."}
+    // Extract EVERY number with context - all of them
   ]
 }
+
+REMINDER: Extract EVERY item that matches criteria. There is NO maximum. Quality AND quantity both matter.
 
 TEXT TO ANALYZE:
 ${text}
 `;
 
     try {
-      console.log("🔗 COMBINED FUNCTION - Making OpenAI API call...");
-      const completion = await this.openai.chat.completions.create({
+      console.log("🔗 STEP 1 - Making validation and extraction API call...");
+      const step1Completion = await this.openai.chat.completions.create({
         model: this.model,
-        temperature: 0.2,
-        max_tokens: 8000,
+        temperature: 0.1,
+        max_tokens: 16000,
         messages: [
           {
             role: "user",
-            content: combinedPrompt,
+            content: step1ExtractionPrompt,
           },
         ],
       });
 
-      const response = completion.choices[0]?.message?.content;
-      console.log("✅ COMBINED FUNCTION - Got response:", response?.substring(0, 500));
+      const step1Response = step1Completion.choices[0]?.message?.content;
+      console.log("✅ STEP 1 - Got validation response:", step1Response?.substring(0, 500));
 
-      if (!response) {
+      if (!step1Response) {
+        console.error("❌ STEP 1 - No response received");
         return {
-          summary: "Summary generation failed",
+          summary: "Validation failed",
           goals: [],
           bmps: [],
           quantData: [],
@@ -416,11 +555,188 @@ ${text}
         };
       }
 
-      return this.parseCombinedResponse(response);
+      console.log("🔗 STEP 2 - Validation, cross-referencing, and gap analysis...");
+      const step2ValidationPrompt = `
+VALIDATION & ENHANCEMENT - SYSTEMATIC REVIEW:
+
+STEP 1 EXTRACTED DATA:
+${step1Response}
+
+PHASE 1: VALIDATION AGAINST SOURCE
+Review EACH extracted item against original document context:
+${text.substring(0, 6000)}
+
+1. Verify each item's accuracy by checking source text
+2. Validate confidence scores reflect actual clarity
+3. Correct any misinterpreted values or units
+4. Enhance incomplete descriptions with context from document
+
+PHASE 2: GAP ANALYSIS - Find what was MISSED
+Systematically scan for keywords/patterns NOT captured in Step 1:
+
+Goal gap detection:
+→ Search: "will", "shall", "plan to", "target", "by [year]" - are these in extracted goals?
+→ Check numbered lists (1., 2., 3.) that might be objectives
+→ Look for implicit goals in problem statements
+→ Count: If document has 10+ goal-like statements but only 3 extracted, you missed some
+
+Practice/BMP gap detection:
+→ Search: specific practice names, "using [method]", "through [technique]"
+→ Check for practices mentioned in tables or appendices
+→ Identify activities that ARE practices but not labeled as such
+→ Count: If document mentions practices repeatedly but few extracted, dig deeper
+
+Quantitative gap detection:
+→ Find ALL numbers with units (%, $, acres, tons, years) not in quantData
+→ Extract numbers from narrative paragraphs, not just tables
+→ Capture baseline values, current state data, projected outcomes
+→ VERIFY: Does each number have correct context? Is it associated with right item?
+
+Implementation gap detection - CRITICAL:
+→ Scan for ALL action verbs: install, construct, establish, implement, build, create, apply, conduct
+→ Check implementation tables: often have multiple rows - extract EACH row as separate activity
+→ Look for timeline-based activities: "Year 1: [activities]", "Phase 1: [activities]" - extract each separately
+→ Check budget tables: each line item with cost may be separate implementation activity
+→ Look for activity lists: "Activities include: A, B, C, D" → should have 4 separate implementation entries
+→ Check if activities were consolidated: If "5 activities" mentioned but only 1 extracted, find the other 4
+→ Verify NO consolidation: Each distinct action/year/location = separate implementation entry
+→ Count activity mentions: If implementation table has 20 rows but only 5 extracted, you missed 15
+→ COST VERIFICATION: Check each cost is assigned to correct activity - no mixing! Each cost must be from same context as activity
+
+Geographic areas gap detection - CRITICAL:
+→ Scan for ALL location mentions: county names, city names, site IDs, zone numbers
+→ Check tables: often have columns with multiple sites/locations - extract EACH row as separate area
+→ Look for lists: "Sites include: A, B, C, D" → should have 4 separate geographic areas
+→ Check if areas were consolidated: If "3 counties" mentioned but only 1 extracted, find the other 2
+→ Verify NO consolidation happened: Each distinct location = separate geographic area entry
+→ Count location mentions: If 10+ locations referenced but <5 extracted, you missed most of them
+
+Monitoring gap detection - CRITICAL:
+→ Scan for ALL parameter mentions: nitrogen, phosphorus, sediment, pH, temperature, flow, yield, etc.
+→ Check monitoring tables: often list multiple parameters - extract EACH parameter as separate monitoring metric
+→ Look for parameter lists: "Monitor nitrogen, phosphorus, sediment" → should have 3 separate monitoring entries
+→ Check if parameters were consolidated: If "5 parameters" mentioned but only 1 extracted, find the other 4
+→ Verify NO consolidation: Each distinct parameter = separate monitoring entry
+→ Check for location-based monitoring: If "monitor at 5 sites" → could need 5+ monitoring entries
+→ Count parameter mentions: If document has monitoring table with 15 rows but only 3 extracted, you missed 12
+
+PHASE 3: CROSS-REFERENCE & RELATIONSHIP BUILDING
+Build connections between extracted items:
+
+1. Link goals ↔ practices: Which practices achieve which goals?
+2. Link practices ↔ implementation: Where/when/how are practices implemented?
+3. Link quantData ↔ goals/practices: Which numbers relate to which items?
+4. Link monitoring ↔ goals: What metrics track which objectives?
+5. Identify orphaned items and attempt to connect them
+
+⚠️ IMPLEMENTATION VALIDATION - PREVENT CONSOLIDATION:
+→ Check if Step 1 consolidated multiple activities into one entry
+→ If you see "multiple activities" or "several actions" in one implementation entry, SPLIT them:
+  * Example: If one entry says "Install buffers, construct wetlands, establish cover crops" → create 3 separate activities
+  * Example: If one entry covers "Year 1-3 activities" → split into separate yearly activities
+  * Example: If one entry mentions "Activities at 5 sites" → consider if should be 5 separate entries
+→ Scan for implementation tables/schedules not fully extracted
+→ Verify each distinct activity has its own implementation entry
+→ Check timelines: Activities in different years/phases should be separate entries
+→ Count: If implementation table has 25 activities but only 8 extracted, extract the missing 17
+
+⚠️ COST VALIDATION - PREVENT HALLUCINATION:
+→ For EACH implementation activity with a cost, verify:
+  * Is the cost mentioned in the SAME context as the activity?
+  * Is this cost for THIS activity or a different one?
+  * If cost is from different project/activity, REMOVE it and set to empty
+→ Better to have missing cost than wrong cost
+→ If unsure, leave cost field empty
+
+⚠️ GEOGRAPHIC AREAS VALIDATION - PREVENT CONSOLIDATION:
+→ Check if Step 1 consolidated multiple locations into one entry
+→ If you see "multiple counties" or "several sites" in one geographic area, SPLIT them:
+  * Example: If one entry says "Counties A, B, C" → create 3 separate geographic areas
+  * Example: If one entry says "Sites 1-5" → create 5 separate geographic areas
+→ Scan for location lists in document that weren't extracted
+→ Verify each distinct location name has its own geographic area entry
+→ Count: If document mentions "10 sites" but only 3 geographic areas, extract the missing 7
+
+⚠️ MONITORING VALIDATION - PREVENT CONSOLIDATION:
+→ Check if Step 1 consolidated multiple parameters into one entry
+→ If you see "multiple parameters" or "several metrics" in one monitoring entry, SPLIT them:
+  * Example: If one entry says "Monitor nitrogen, phosphorus, sediment" → create 3 separate monitoring metrics
+  * Example: If one entry mentions "Parameters: pH, temperature, DO, turbidity" → create 4 separate entries
+→ Scan for monitoring tables that weren't fully extracted
+→ Verify each distinct parameter has its own monitoring entry
+→ Check locations: If "monitor nitrogen at 5 sites" in one entry → consider if should be 5 separate entries
+→ Count: If monitoring table has 12 parameters but only 4 extracted, extract the missing 8
+
+PHASE 4: CONTEXT ENRICHMENT
+Enhance each item with contextual information:
+
+For goals: Add "why" context - why is this goal important?
+For practices: Add implementation context - how will this be done?
+For quantData: Add meaning context - what does this number represent?
+For all: Extract relationships from surrounding narrative
+
+OUTPUT FORMAT - Enhanced and gap-filled data:
+
+DOCUMENT_SUMMARY:
+[2-3 sentence summary incorporating Step 1 data + newly found items]
+
+EXTRACTED_DATA_JSON:
+{
+  "summary": "...",
+  "validationNotes": "corrections/enhancements made",
+  "gapsIdentified": ["Item type: Description of missed item found in gap analysis"],
+  "goals": [... Step 1 goals + any newly found + relatedBMPs/relatedImplementation],
+  "bmps": [... Step 1 BMPs + any newly found + relatedGoals],
+  "implementation": [
+    // Step 1 implementation activities +
+    // Newly found activities from gap analysis +
+    // Split any consolidated activity entries into separate items +
+    // Each with verified cost (only if from same context)
+  ],
+  "monitoring": [
+    // Step 1 monitoring entries +
+    // Newly found parameters from gap analysis +
+    // Split any consolidated parameter entries into separate items
+  ],
+  "outreach": [... Step 1 + newly found],
+  "geographicAreas": [... Step 1 + newly found],
+  "quantData": [... Step 1 + ALL missed numbers + validated relatedTo links]
+}
+
+CRITICAL REQUIREMENTS:
+✓ Preserve ALL Step 1 data - don't remove anything
+✓ ADD all newly found items from gap analysis
+✓ ENHANCE with relationships, but ONLY if relationships are explicit
+✓ REMOVE any hallucinated costs - verify each cost is with correct activity
+✓ Extract EVERY item - no limits on quantity
+✓ Better to have incomplete data than WRONG data (especially for costs)
+`;
+
+      const step2Completion = await this.openai.chat.completions.create({
+        model: this.model,
+        temperature: 0.2,
+        max_tokens: 16000,
+        messages: [
+          {
+            role: "user",
+            content: step2ValidationPrompt,
+          },
+        ],
+      });
+
+      const step2Response = step2Completion.choices[0]?.message?.content;
+      console.log("✅ STEP 2 - Got contextualized response:", step2Response?.substring(0, 500));
+
+      if (!step2Response) {
+        console.error("❌ STEP 2 - No response received, using step 1 data");
+        return this.parseCombinedResponse(step1Response);
+      }
+
+      return this.parseCombinedResponse(step2Response);
     } catch (error) {
-      console.error("❌ COMBINED FUNCTION - Error:", error);
+      console.error("❌ TWO-STEP PROCESS - Error:", error);
       return {
-        summary: "Summary generation failed",
+        summary: "Processing failed",
         goals: [],
         bmps: [],
         quantData: [],
@@ -433,7 +749,7 @@ ${text}
   }
 
   /**
-   * Parse the combined response (summary + JSON data)
+   * Parse combined response with MULTIPLE FALLBACK STRATEGIES
    */
   private parseCombinedResponse(response: string): {
     summary: string;
@@ -445,36 +761,100 @@ ${text}
     outreach: OutreachActivity[];
     geographicAreas: GeographicArea[];
   } {
-    console.log("🔍 COMBINED PARSING - Parsing combined response");
+    console.log("🔍 ROBUST PARSING - Attempting multiple parsing strategies");
 
-    // Extract summary (everything before JSON)
-    const jsonMatch = response.match(/EXTRACTED_DATA_JSON:\s*(\{[\s\S]*\})/);
-    let summary = response;
-    let jsonData = null;
+    const strategies = [
+      () => this.parseJsonBlock(response),
+      () => this.parseCodeBlock(response),
+      () => this.parseInlineJson(response),
+      () => this.parseFromMarkdown(response)
+    ];
 
-    if (jsonMatch) {
-      summary = response.substring(0, jsonMatch.index).trim();
+    for (let i = 0; i < strategies.length; i++) {
       try {
-        jsonData = JSON.parse(jsonMatch[1]);
-        console.log("✅ COMBINED PARSING - Found and parsed JSON data");
+        const result = strategies[i]();
+        if (result.jsonData && this.validateExtractedJson(result.jsonData)) {
+          console.log(`✅ ROBUST PARSING - Strategy ${i + 1} succeeded`);
+          return this.buildExtractedData(result.summary, result.jsonData);
+        }
       } catch (error) {
-        console.error("❌ COMBINED PARSING - Failed to parse JSON:", error);
+        console.log(`⚠️ ROBUST PARSING - Strategy ${i + 1} failed, trying next...`);
       }
-    } else {
-      console.log("📝 COMBINED PARSING - No JSON found, trying alternate parsing");
-      // Try to find any JSON in the response
-      const jsonRegex = /\{[\s\S]*"goals"[\s\S]*\}/;
-      const alternateMatch = response.match(jsonRegex);
-      if (alternateMatch) {
-        try {
-          jsonData = JSON.parse(alternateMatch[0]);
-          summary = response.replace(alternateMatch[0], '').trim();
-          console.log("✅ COMBINED PARSING - Found alternate JSON format");
-        } catch (error) {
-          console.error("❌ COMBINED PARSING - Alternate JSON parsing failed:", error);
+    }
+
+    console.error("❌ ROBUST PARSING - All strategies failed, returning empty data");
+    return this.createEmptyExtractedData("Parsing failed - no valid data extracted");
+  }
+
+  private parseJsonBlock(response: string): { summary: string; jsonData: any } {
+    const jsonMatch = response.match(/EXTRACTED_DATA_JSON:\s*(\{[\s\S]*\})/);
+    if (jsonMatch) {
+      const summary = response.substring(0, jsonMatch.index).trim();
+      const jsonData = JSON.parse(jsonMatch[1]);
+      return { summary, jsonData };
+    }
+    throw new Error("No JSON block found");
+  }
+
+  private parseCodeBlock(response: string): { summary: string; jsonData: any } {
+    const codeMatch = response.match(/```json\s*(\{[\s\S]*?\})\s*```/);
+    if (codeMatch) {
+      const summary = response.replace(codeMatch[0], '').trim();
+      const jsonData = JSON.parse(codeMatch[1]);
+      return { summary, jsonData };
+    }
+    throw new Error("No code block found");
+  }
+
+  private parseInlineJson(response: string): { summary: string; jsonData: any } {
+    const jsonRegex = /\{[\s\S]*"goals"[\s\S]*\}/;
+    const match = response.match(jsonRegex);
+    if (match) {
+      const jsonData = JSON.parse(match[0]);
+      const summary = response.replace(match[0], '').trim();
+      return { summary, jsonData };
+    }
+    throw new Error("No inline JSON found");
+  }
+
+  private parseFromMarkdown(response: string): { summary: string; jsonData: any } {
+    const lines = response.split('\n');
+    let jsonStart = -1;
+    let braceCount = 0;
+
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i].includes('{')) {
+        if (jsonStart === -1) jsonStart = i;
+        braceCount += (lines[i].match(/\{/g) || []).length;
+        braceCount -= (lines[i].match(/\}/g) || []).length;
+        if (braceCount === 0 && jsonStart !== -1) {
+          const jsonText = lines.slice(jsonStart, i + 1).join('\n');
+          const jsonData = JSON.parse(jsonText);
+          const summary = lines.slice(0, jsonStart).join('\n').trim();
+          return { summary, jsonData };
         }
       }
     }
+    throw new Error("No markdown JSON found");
+  }
+
+  private validateExtractedJson(jsonData: any): boolean {
+    if (!jsonData || typeof jsonData !== 'object') return false;
+    if (!jsonData.goals && !jsonData.bmps && !jsonData.quantData) return false;
+    return true;
+  }
+
+  private buildExtractedData(summary: string, jsonData: any): {
+    summary: string;
+    goals: WatershedGoal[];
+    bmps: BestManagementPractice[];
+    quantData: QuantitativeData[];
+    implementation: ImplementationActivity[];
+    monitoring: MonitoringMetric[];
+    outreach: OutreachActivity[];
+    geographicAreas: GeographicArea[];
+  } {
+    console.log("🔍 COMBINED PARSING - Building extracted data structures");
 
     const goals: WatershedGoal[] = [];
     const bmps: BestManagementPractice[] = [];
@@ -671,8 +1051,30 @@ ${text}
     };
   }
 
+  private createEmptyExtractedData(summaryMsg: string): {
+    summary: string;
+    goals: WatershedGoal[];
+    bmps: BestManagementPractice[];
+    quantData: QuantitativeData[];
+    implementation: ImplementationActivity[];
+    monitoring: MonitoringMetric[];
+    outreach: OutreachActivity[];
+    geographicAreas: GeographicArea[];
+  } {
+    return {
+      summary: summaryMsg,
+      goals: [],
+      bmps: [],
+      quantData: [],
+      implementation: [],
+      monitoring: [],
+      outreach: [],
+      geographicAreas: []
+    };
+  }
+
   /**
-   * Assess extraction quality and generate flags with comprehensive validation
+   * Comprehensive quality assessment with missed keywords, orphaned data, and cross-reference checks
    */
   private assessExtractionQuality(
     goals: WatershedGoal[],
@@ -686,7 +1088,9 @@ ${text}
   ): QualityFlag[] {
     const flags: QualityFlag[] = [];
 
-    // Check for low confidence items across all categories
+    console.log("🔍 QUALITY ASSESSMENT - Starting comprehensive validation...");
+
+    // 1. Check for low confidence items
     const lowConfidenceGoals = goals.filter((g) => g.confidence < 0.6);
     const lowConfidenceBMPs = bmps.filter((b) => b.confidence < 0.6);
     const lowConfidenceImpl = implementation.filter((i) => i.confidence < 0.6);
@@ -751,11 +1155,68 @@ ${text}
       });
     }
 
-    // Check for expected content based on document keywords
+    // 2. Scan for MISSED KEYWORDS - Check if document has keywords we didn't extract
     const textLower = originalText.toLowerCase();
-    const hasGoalKeywords = /goal|objective|target|reduce|achieve|improve/i.test(originalText);
-    const hasBMPKeywords = /bmp|practice|conservation|management|structural|agricultural/i.test(originalText);
-    const hasMonitoringKeywords = /monitor|measure|track|assess|evaluate|sample/i.test(originalText);
+
+    const goalKeywords = ['goal', 'objective', 'target', 'aim', 'reduce', 'achieve', 'improve', 'increase'];
+    const practiceKeywords = ['practice', 'method', 'technique', 'approach', 'bmp', 'management', 'conservation'];
+    const monitoringKeywords = ['monitor', 'measure', 'track', 'assess', 'evaluate', 'sample', 'test'];
+    const implementKeywords = ['implement', 'install', 'apply', 'conduct', 'establish', 'schedule'];
+
+    const missedGoalKeywords = this.findMissedKeywords(textLower, goals.map(g => g.text.toLowerCase()), goalKeywords);
+    const missedPracticeKeywords = this.findMissedKeywords(textLower, bmps.map(b => b.name.toLowerCase()), practiceKeywords);
+    const missedMonitoringKeywords = this.findMissedKeywords(textLower, monitoring.map(m => m.parameter.toLowerCase()), monitoringKeywords);
+
+    if (missedGoalKeywords.length > 0) {
+      flags.push({
+        type: "incomplete_extraction",
+        message: `Document contains goal keywords not captured: ${missedGoalKeywords.join(', ')}`,
+        severity: "high"
+      });
+    }
+
+    if (missedPracticeKeywords.length > 0) {
+      flags.push({
+        type: "incomplete_extraction",
+        message: `Document contains practice keywords not captured: ${missedPracticeKeywords.join(', ')}`,
+        severity: "high"
+      });
+    }
+
+    // 3. Check for ORPHANED NUMBERS - numerical data without clear context/linkage
+    const orphanedNumbers = quantData.filter(q => !q.relatedTo || q.relatedTo === '');
+    if (orphanedNumbers.length > 0) {
+      flags.push({
+        type: "data_quality",
+        message: `${orphanedNumbers.length} quantitative values lack clear context or linkage`,
+        severity: "medium"
+      });
+    }
+
+    // 4. CROSS-REFERENCE CHECK - Find goals without linked implementation
+    const unlinkedGoals = goals.filter(goal => {
+      const hasLinkedImpl = implementation.some(impl =>
+        impl.description?.toLowerCase().includes(goal.text.substring(0, 30).toLowerCase())
+      );
+      const hasLinkedBMP = bmps.some(bmp =>
+        goal.text.toLowerCase().includes(bmp.name.toLowerCase())
+      );
+      return !hasLinkedImpl && !hasLinkedBMP;
+    });
+
+    if (unlinkedGoals.length > 0) {
+      flags.push({
+        type: "missing_relationships",
+        message: `${unlinkedGoals.length} goals lack linked implementation activities or BMPs`,
+        severity: "medium",
+        affectedItems: unlinkedGoals.map(g => g.id)
+      });
+    }
+
+    // 5. Check document has expected content based on keywords
+    const hasGoalKeywords = goalKeywords.some(kw => textLower.includes(kw));
+    const hasBMPKeywords = practiceKeywords.some(kw => textLower.includes(kw));
+    const hasMonitoringKeywords = monitoringKeywords.some(kw => textLower.includes(kw));
 
     if (hasGoalKeywords && goals.length < 3) {
       flags.push({
@@ -781,9 +1242,196 @@ ${text}
       });
     }
 
-    // Check for extraction completeness based on confidence patterns
+    // 6. NUMERICAL CONSISTENCY CHECK
+    const inconsistentData = this.validateNumericalConsistency(goals, bmps, quantData);
+    if (inconsistentData.length > 0) {
+      flags.push({
+        type: "data_quality",
+        message: `Found ${inconsistentData.length} potential numerical inconsistencies`,
+        severity: "low"
+      });
+    }
+
+    // 7. COST HALLUCINATION CHECK - verify costs are with correct activities
+    const suspiciousCosts = implementation.filter(impl => {
+      if (!impl.cost) return false;
+      const costInDescription = impl.description?.toLowerCase().includes('cost') ||
+                                impl.description?.toLowerCase().includes('$') ||
+                                impl.description?.toLowerCase().includes(impl.cost.toString());
+      return !costInDescription && impl.confidence < 0.8;
+    });
+
+    if (suspiciousCosts.length > 0) {
+      flags.push({
+        type: "data_quality",
+        message: `${suspiciousCosts.length} implementation activities have costs that may not match context`,
+        severity: "high",
+        affectedItems: suspiciousCosts.map(s => s.id)
+      });
+    }
+
+    // 8. GEOGRAPHIC AREAS COMPLETENESS CHECK - detect missing or consolidated locations
+    const locationKeywords = ['county', 'site', 'area', 'zone', 'region', 'district', 'field', 'farm', 'township'];
+    const locationMentions = locationKeywords.reduce((count, keyword) => {
+      return count + (textLower.match(new RegExp(keyword, 'g')) || []).length;
+    }, 0);
+
+    // Check for location lists (e.g., "sites: A, B, C, D")
+    const commaListMatches = originalText.match(/(?:site|area|county|zone|field)s?(?:\s+include)?:\s*([A-Z][^.]+)/gi);
+    let expectedLocations = geographicAreas.length;
+
+    if (commaListMatches) {
+      commaListMatches.forEach(match => {
+        const commas = (match.match(/,/g) || []).length;
+        expectedLocations = Math.max(expectedLocations, commas + 1);
+      });
+    }
+
+    if (locationMentions > 10 && geographicAreas.length < 3) {
+      flags.push({
+        type: "incomplete_extraction",
+        message: `Document has ${locationMentions} location keyword mentions but only ${geographicAreas.length} geographic areas extracted - likely missing many locations`,
+        severity: "high"
+      });
+    }
+
+    if (expectedLocations > geographicAreas.length && expectedLocations > 3) {
+      flags.push({
+        type: "incomplete_extraction",
+        message: `Document appears to list ${expectedLocations} locations but only ${geographicAreas.length} extracted - possible consolidation occurred`,
+        severity: "high"
+      });
+    }
+
+    // Check for numeric site/zone IDs that suggest multiple areas
+    const siteNumbers = originalText.match(/(?:site|zone|area|field)\s*(?:#|no\.?)?\s*\d+/gi);
+    if (siteNumbers && siteNumbers.length > geographicAreas.length * 2) {
+      flags.push({
+        type: "incomplete_extraction",
+        message: `Found ${siteNumbers.length} numbered site/zone/area references but only ${geographicAreas.length} geographic areas - many locations not extracted`,
+        severity: "high"
+      });
+    }
+
+    // 9. MONITORING COMPLETENESS CHECK - detect missing or consolidated parameters
+    const monitoringKeywordsCheck = ['monitor', 'measure', 'track', 'test', 'sample', 'assess', 'parameter', 'metric'];
+    const monitoringMentions = monitoringKeywordsCheck.reduce((count, keyword) => {
+      return count + (textLower.match(new RegExp(keyword, 'g')) || []).length;
+    }, 0);
+
+    // Common monitoring parameters
+    const parameterKeywords = ['nitrogen', 'phosphorus', 'sediment', 'ph', 'temperature', 'turbidity', 'oxygen', 'flow', 'yield', 'concentration'];
+    const parameterMentions = parameterKeywords.reduce((count, keyword) => {
+      return count + (textLower.match(new RegExp(keyword, 'g')) || []).length;
+    }, 0);
+
+    // Check for parameter lists (e.g., "parameters: nitrogen, phosphorus, sediment")
+    const parameterListMatches = originalText.match(/(?:parameter|metric|measure)s?\s*(?:include|:)?\s*([a-z][^.]+(?:,\s*[a-z][^.]+)+)/gi);
+    let expectedParameters = monitoring.length;
+
+    if (parameterListMatches) {
+      parameterListMatches.forEach(match => {
+        const commas = (match.match(/,/g) || []).length;
+        expectedParameters = Math.max(expectedParameters, commas + 1);
+      });
+    }
+
+    if (monitoringMentions > 15 && monitoring.length < 3) {
+      flags.push({
+        type: "incomplete_extraction",
+        message: `Document has ${monitoringMentions} monitoring keyword mentions but only ${monitoring.length} monitoring entries extracted - likely missing many parameters`,
+        severity: "high"
+      });
+    }
+
+    if (parameterMentions > 10 && monitoring.length < 3) {
+      flags.push({
+        type: "incomplete_extraction",
+        message: `Document mentions ${parameterMentions} monitoring parameters but only ${monitoring.length} extracted - many parameters not captured`,
+        severity: "high"
+      });
+    }
+
+    if (expectedParameters > monitoring.length && expectedParameters > 3) {
+      flags.push({
+        type: "incomplete_extraction",
+        message: `Document appears to list ${expectedParameters} monitoring parameters but only ${monitoring.length} extracted - possible consolidation occurred`,
+        severity: "high"
+      });
+    }
+
+    // Check for monitoring tables (often have multiple rows of parameters)
+    const tableParameterPattern = /(?:parameter|metric|pollutant|constituent)\s*\|?\s*(?:frequency|method|location)/gi;
+    const monitoringTableIndicators = (originalText.match(tableParameterPattern) || []).length;
+
+    if (monitoringTableIndicators > 0 && monitoring.length < 5) {
+      flags.push({
+        type: "incomplete_extraction",
+        message: `Document contains monitoring table(s) but only ${monitoring.length} parameters extracted - table may not be fully processed`,
+        severity: "medium"
+      });
+    }
+
+    // 10. IMPLEMENTATION COMPLETENESS CHECK - detect missing or consolidated activities
+    const implementationKeywords = ['implement', 'install', 'construct', 'establish', 'build', 'create', 'apply', 'conduct', 'perform'];
+    const implementationMentions = implementationKeywords.reduce((count, keyword) => {
+      return count + (textLower.match(new RegExp(keyword, 'g')) || []).length;
+    }, 0);
+
+    // Check for activity lists (e.g., "activities: install buffers, construct wetlands, establish cover crops")
+    const activityListMatches = originalText.match(/(?:activit|action|task)(?:y|ies)?\s*(?:include|:)?\s*([a-z][^.]+(?:,\s*[a-z][^.]+)+)/gi);
+    let expectedActivities = implementation.length;
+
+    if (activityListMatches) {
+      activityListMatches.forEach(match => {
+        const commas = (match.match(/,/g) || []).length;
+        expectedActivities = Math.max(expectedActivities, commas + 1);
+      });
+    }
+
+    // Check for timeline-based activities (Year 1, Year 2, Phase 1, etc.)
+    const timelineActivities = originalText.match(/(?:year|phase)\s*\d+\s*[:]\s*[^.\n]+/gi);
+    if (timelineActivities && timelineActivities.length > implementation.length) {
+      flags.push({
+        type: "incomplete_extraction",
+        message: `Document has ${timelineActivities.length} timeline-based activities but only ${implementation.length} implementation entries - activities may be consolidated`,
+        severity: "high"
+      });
+    }
+
+    if (implementationMentions > 20 && implementation.length < 5) {
+      flags.push({
+        type: "incomplete_extraction",
+        message: `Document has ${implementationMentions} implementation keyword mentions but only ${implementation.length} activities extracted - likely missing many activities`,
+        severity: "high"
+      });
+    }
+
+    if (expectedActivities > implementation.length && expectedActivities > 3) {
+      flags.push({
+        type: "incomplete_extraction",
+        message: `Document appears to list ${expectedActivities} implementation activities but only ${implementation.length} extracted - possible consolidation occurred`,
+        severity: "high"
+      });
+    }
+
+    // Check for implementation/budget tables
+    const tableActivityPattern = /(?:activity|action|task|bmp)\s*\|?\s*(?:timeline|cost|responsible|year|phase)/gi;
+    const implementationTableIndicators = (originalText.match(tableActivityPattern) || []).length;
+
+    if (implementationTableIndicators > 0 && implementation.length < 5) {
+      flags.push({
+        type: "incomplete_extraction",
+        message: `Document contains implementation/budget table(s) but only ${implementation.length} activities extracted - table may not be fully processed`,
+        severity: "medium"
+      });
+    }
+
+    // 11. Overall confidence assessment
     const allItems = [...goals, ...bmps, ...implementation, ...monitoring, ...outreach, ...geographicAreas];
-    const avgConfidence = allItems.reduce((sum, item) => sum + item.confidence, 0) / allItems.length;
+    const avgConfidence = allItems.length > 0
+      ? allItems.reduce((sum, item) => sum + item.confidence, 0) / allItems.length
+      : 0;
 
     if (avgConfidence < 0.7) {
       flags.push({
@@ -793,7 +1441,45 @@ ${text}
       });
     }
 
+    console.log(`✅ QUALITY ASSESSMENT - Generated ${flags.length} quality flags`);
     return flags;
+  }
+
+  private findMissedKeywords(docText: string, extractedTexts: string[], keywords: string[]): string[] {
+    const missed: string[] = [];
+
+    for (const keyword of keywords) {
+      if (docText.includes(keyword)) {
+        const capturedInExtraction = extractedTexts.some(text => text.includes(keyword));
+        if (!capturedInExtraction) {
+          const occurrences = (docText.match(new RegExp(keyword, 'g')) || []).length;
+          if (occurrences >= 2) {
+            missed.push(`${keyword} (${occurrences}x)`);
+          }
+        }
+      }
+    }
+
+    return missed;
+  }
+
+  private validateNumericalConsistency(goals: WatershedGoal[], bmps: BestManagementPractice[], quantData: QuantitativeData[]): string[] {
+    const inconsistencies: string[] = [];
+
+    for (const goal of goals) {
+      if (goal.quantitativeData) {
+        const matchingQuant = quantData.find(q =>
+          Math.abs(q.value - goal.quantitativeData!.value) < 0.01 &&
+          q.unit === goal.quantitativeData!.unit
+        );
+
+        if (!matchingQuant && goal.quantitativeData.value > 0) {
+          inconsistencies.push(`Goal "${goal.text.substring(0, 50)}..." has value not in quantData`);
+        }
+      }
+    }
+
+    return inconsistencies;
   }
 
   /**
@@ -841,7 +1527,33 @@ ${text}
   }
 
   /**
-   * Create intelligent text summary for very large documents while preserving ALL crucial data
+   * Create prioritized text for large unstructured documents - context-aware chunking
+   */
+  private createPrioritizedText(
+    contentPages: Array<{ page: number; text: string; wordCount: number; score: number }>,
+    fullText: string
+  ): string {
+    console.log("🧠 CONTEXT-AWARE PRIORITIZATION - Processing large unstructured document");
+
+    contentPages.sort((a, b) => b.score - a.score);
+
+    const sections: string[] = [];
+    const maxPages = 30;
+    const selectedPages = contentPages.slice(0, maxPages);
+
+    sections.push("=== HIGH-PRIORITY CONTENT (scored by relevance) ===");
+    selectedPages.forEach(page => {
+      sections.push(`--- PAGE ${page.page} (importance: ${page.score}) ---\n${page.text}`);
+    });
+
+    const finalText = sections.join('\n\n');
+    console.log(`✅ Context-aware extraction prepared: ${finalText.length} characters from top ${selectedPages.length} pages`);
+
+    return finalText;
+  }
+
+  /**
+   * Legacy method - Create intelligent text summary for very large documents
    */
   private createIntelligentTextSummary(
     contentPages: Array<{ page: number; text: string; wordCount: number }>,
@@ -911,10 +1623,10 @@ ${text}
     }
 
     // 4. MONITORING SECTION: Pages with monitoring keywords
-    const monitoringKeywords = ['monitor', 'measure', 'assess', 'evaluate', 'track', 'sample', 'frequency'];
+    const monitoringKeywordsFilter = ['monitor', 'measure', 'assess', 'evaluate', 'track', 'sample', 'frequency'];
     const monitoringPages = contentPages.filter(page => {
       const text = page.text.toLowerCase();
-      const keywordCount = monitoringKeywords.filter(keyword => text.includes(keyword)).length;
+      const keywordCount = monitoringKeywordsFilter.filter(keyword => text.includes(keyword)).length;
       return keywordCount >= 2;
     });
 

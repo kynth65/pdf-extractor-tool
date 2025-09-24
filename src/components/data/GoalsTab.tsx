@@ -37,14 +37,17 @@ export default function GoalsTab({ goals }: GoalsTabProps) {
     other: 'Other Goals'
   };
 
-  const categoryColors: Record<string, string> = {
-    water_quality: 'blue',
-    nutrient_management: 'green',
-    erosion: 'yellow',
-    habitat: 'purple',
-    flood_control: 'red',
-    recreation: 'cyan',
-    other: 'gray'
+  const getCategoryClasses = (category: string) => {
+    const classes: Record<string, { border: string; bg: string; badge: string }> = {
+      water_quality: { border: 'border-blue-400', bg: 'bg-blue-50', badge: 'text-blue-700 bg-blue-100' },
+      nutrient_management: { border: 'border-green-400', bg: 'bg-green-50', badge: 'text-green-700 bg-green-100' },
+      erosion: { border: 'border-yellow-400', bg: 'bg-yellow-50', badge: 'text-yellow-700 bg-yellow-100' },
+      habitat: { border: 'border-purple-400', bg: 'bg-purple-50', badge: 'text-purple-700 bg-purple-100' },
+      flood_control: { border: 'border-red-400', bg: 'bg-red-50', badge: 'text-red-700 bg-red-100' },
+      recreation: { border: 'border-cyan-400', bg: 'bg-cyan-50', badge: 'text-cyan-700 bg-cyan-100' },
+      other: { border: 'border-gray-400', bg: 'bg-gray-50', badge: 'text-gray-700 bg-gray-100' }
+    };
+    return classes[category] || classes.other;
   };
 
   return (
@@ -60,7 +63,7 @@ export default function GoalsTab({ goals }: GoalsTabProps) {
       </div>
 
       {Object.entries(goalsByCategory).map(([category, categoryGoals]) => {
-        const color = categoryColors[category] || 'gray';
+        const classes = getCategoryClasses(category);
         return (
           <div key={category} className="space-y-3">
             <h4 className="font-medium text-gray-800 border-b border-gray-200 pb-2">
@@ -70,15 +73,15 @@ export default function GoalsTab({ goals }: GoalsTabProps) {
 
             <div className="space-y-3">
               {categoryGoals.map((goal) => (
-                <div key={goal.id} className={`border-l-4 border-${color}-400 pl-4 py-3 bg-${color}-50 rounded-r-lg`}>
+                <div key={goal.id} className={`border-l-4 ${classes.border} pl-4 py-3 ${classes.bg} rounded-r-lg`}>
                   <div className="flex justify-between items-start gap-4">
                     <div className="flex-1">
                       <p className="text-gray-900 font-medium mb-2">{goal.text}</p>
 
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                         <div>
                           <span className="font-medium text-gray-600">Category:</span>
-                          <span className={`ml-2 px-2 py-1 rounded text-${color}-700 bg-${color}-100`}>
+                          <span className={`ml-2 px-2 py-1 rounded ${classes.badge}`}>
                             {categoryLabels[category] || category.replace(/_/g, ' ')}
                           </span>
                         </div>
@@ -87,13 +90,6 @@ export default function GoalsTab({ goals }: GoalsTabProps) {
                           <span className="font-medium text-gray-600">Confidence:</span>
                           <span className="ml-2 text-gray-800">
                             {Math.round(goal.confidence * 100)}%
-                          </span>
-                        </div>
-
-                        <div>
-                          <span className="font-medium text-gray-600">Goal ID:</span>
-                          <span className="ml-2 text-gray-500 font-mono text-xs">
-                            {goal.id}
                           </span>
                         </div>
                       </div>

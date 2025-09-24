@@ -36,11 +36,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
       <div
         {...getRootProps()}
-        className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
-          isDragActive
-            ? 'border-blue-400 bg-blue-50'
-            : 'border-gray-300 hover:border-gray-400 bg-gray-50'
-        }`}
+        className="border-2 border-dashed border-gray-300 hover:border-gray-400 bg-gray-50 rounded-lg p-8 text-center cursor-pointer transition-colors"
       >
         <input {...getInputProps()} />
         <CloudArrowUpIcon className="mx-auto h-12 w-12 text-gray-400 mb-4" />
@@ -54,7 +50,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
         ) : (
           <div>
             <p className="text-lg font-medium text-gray-900 mb-2">
-              {isDragActive ? 'Drop the PDF here' : 'Drag & drop a PDF here'}
+              Drag & drop a PDF here
             </p>
             <p className="text-sm text-gray-500">
               or click to browse • Max 50MB

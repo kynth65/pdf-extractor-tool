@@ -27,14 +27,17 @@ export default function OutreachTab({ activities }: OutreachTabProps) {
     return acc;
   }, {} as Record<string, OutreachActivity[]>);
 
-  const audienceColors: Record<string, string> = {
-    'Farmers': 'green',
-    'Residents': 'blue',
-    'Businesses': 'yellow',
-    'Students': 'purple',
-    'Government': 'red',
-    'General Public': 'cyan',
-    'Stakeholders': 'orange'
+  const getAudienceClasses = (audience: string) => {
+    const classes: Record<string, { border: string; bg: string; badge: string }> = {
+      'Farmers': { border: 'border-green-400', bg: 'bg-green-50', badge: 'text-green-700 bg-green-100' },
+      'Residents': { border: 'border-blue-400', bg: 'bg-blue-50', badge: 'text-blue-700 bg-blue-100' },
+      'Businesses': { border: 'border-yellow-400', bg: 'bg-yellow-50', badge: 'text-yellow-700 bg-yellow-100' },
+      'Students': { border: 'border-purple-400', bg: 'bg-purple-50', badge: 'text-purple-700 bg-purple-100' },
+      'Government': { border: 'border-red-400', bg: 'bg-red-50', badge: 'text-red-700 bg-red-100' },
+      'General Public': { border: 'border-cyan-400', bg: 'bg-cyan-50', badge: 'text-cyan-700 bg-cyan-100' },
+      'Stakeholders': { border: 'border-orange-400', bg: 'bg-orange-50', badge: 'text-orange-700 bg-orange-100' }
+    };
+    return classes[audience] || classes['General Public'];
   };
 
   return (
@@ -50,7 +53,7 @@ export default function OutreachTab({ activities }: OutreachTabProps) {
       </div>
 
       {Object.entries(activitiesByAudience).map(([audience, audienceActivities]) => {
-        const color = audienceColors[audience] || 'gray';
+        const classes = getAudienceClasses(audience);
 
         return (
           <div key={audience} className="space-y-3">
@@ -61,17 +64,17 @@ export default function OutreachTab({ activities }: OutreachTabProps) {
 
             <div className="space-y-4">
               {audienceActivities.map((activity) => (
-                <div key={activity.id} className={`border-l-4 border-${color}-400 pl-4 py-4 bg-${color}-50 rounded-r-lg`}>
+                <div key={activity.id} className={`border-l-4 ${classes.border} pl-4 py-4 ${classes.bg} rounded-r-lg`}>
                   <div className="space-y-3">
                     <div>
                       <h5 className="font-semibold text-gray-900 text-lg">{activity.activity}</h5>
                       <p className="text-gray-700 mt-1">{activity.description}</p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
                       <div>
                         <span className="font-medium text-gray-600">Target Audience:</span>
-                        <span className={`ml-2 px-2 py-1 rounded text-${color}-700 bg-${color}-100`}>
+                        <span className={`ml-2 px-2 py-1 rounded ${classes.badge}`}>
                           {activity.targetAudience || 'General Public'}
                         </span>
                       </div>
@@ -89,13 +92,6 @@ export default function OutreachTab({ activities }: OutreachTabProps) {
                           <span className="ml-2 text-gray-800">{activity.timeline}</span>
                         </div>
                       )}
-
-                      <div>
-                        <span className="font-medium text-gray-600">Activity ID:</span>
-                        <span className="ml-2 text-gray-500 font-mono text-xs">
-                          {activity.id}
-                        </span>
-                      </div>
                     </div>
 
                     {activity.responsibleParty && (

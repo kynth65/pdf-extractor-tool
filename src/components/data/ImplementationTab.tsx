@@ -37,12 +37,15 @@ export default function ImplementationTab({ activities }: ImplementationTabProps
     return aIndex - bIndex;
   });
 
-  const timelineColors: Record<string, string> = {
-    'Short-term': 'green',
-    'Medium-term': 'yellow',
-    'Long-term': 'blue',
-    'Ongoing': 'purple',
-    'Not Specified': 'gray'
+  const getTimelineClasses = (timeline: string) => {
+    const classes: Record<string, { border: string; bg: string; badge: string }> = {
+      'Short-term': { border: 'border-green-400', bg: 'bg-green-50', badge: 'text-green-700 bg-green-100' },
+      'Medium-term': { border: 'border-yellow-400', bg: 'bg-yellow-50', badge: 'text-yellow-700 bg-yellow-100' },
+      'Long-term': { border: 'border-blue-400', bg: 'bg-blue-50', badge: 'text-blue-700 bg-blue-100' },
+      'Ongoing': { border: 'border-purple-400', bg: 'bg-purple-50', badge: 'text-purple-700 bg-purple-100' },
+      'Not Specified': { border: 'border-gray-400', bg: 'bg-gray-50', badge: 'text-gray-700 bg-gray-100' }
+    };
+    return classes[timeline] || classes['Not Specified'];
   };
 
   return (
@@ -59,7 +62,7 @@ export default function ImplementationTab({ activities }: ImplementationTabProps
 
       {sortedTimelines.map((timeline) => {
         const timelineActivities = activitiesByTimeline[timeline];
-        const color = timelineColors[timeline] || 'gray';
+        const classes = getTimelineClasses(timeline);
 
         return (
           <div key={timeline} className="space-y-3">
@@ -70,17 +73,17 @@ export default function ImplementationTab({ activities }: ImplementationTabProps
 
             <div className="space-y-4">
               {timelineActivities.map((activity) => (
-                <div key={activity.id} className={`border-l-4 border-${color}-400 pl-4 py-4 bg-${color}-50 rounded-r-lg`}>
+                <div key={activity.id} className={`border-l-4 ${classes.border} pl-4 py-4 ${classes.bg} rounded-r-lg`}>
                   <div className="space-y-3">
                     <div>
                       <h5 className="font-semibold text-gray-900 text-lg">{activity.activity}</h5>
                       <p className="text-gray-700 mt-1">{activity.description}</p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
                       <div>
                         <span className="font-medium text-gray-600">Timeline:</span>
-                        <span className={`ml-2 px-2 py-1 rounded text-${color}-700 bg-${color}-100`}>
+                        <span className={`ml-2 px-2 py-1 rounded ${classes.badge}`}>
                           {activity.timeline || 'Not Specified'}
                         </span>
                       </div>
@@ -100,29 +103,12 @@ export default function ImplementationTab({ activities }: ImplementationTabProps
                           </span>
                         </div>
                       )}
-
-                      <div>
-                        <span className="font-medium text-gray-600">Activity ID:</span>
-                        <span className="ml-2 text-gray-500 font-mono text-xs">
-                          {activity.id}
-                        </span>
-                      </div>
                     </div>
 
                     {activity.responsibleParty && (
                       <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-                          <div>
-                            <span className="font-medium text-gray-600">Responsible Party:</span>
-                            <span className="ml-2 text-gray-800">{activity.responsibleParty}</span>
-                          </div>
-                          {activity.timeline && (
-                            <div>
-                              <span className="font-medium text-gray-600">Timeline:</span>
-                              <span className="ml-2 text-gray-800">{activity.timeline}</span>
-                            </div>
-                          )}
-                        </div>
+                        <h6 className="font-medium text-gray-800 mb-1">Responsible Party</h6>
+                        <p className="text-sm text-gray-700">{activity.responsibleParty}</p>
                       </div>
                     )}
 

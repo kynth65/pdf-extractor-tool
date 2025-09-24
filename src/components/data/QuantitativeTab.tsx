@@ -39,16 +39,19 @@ export default function QuantitativeTab({ data }: QuantitativeTabProps) {
     other: 'Other Metrics'
   };
 
-  const typeColors: Record<string, string> = {
-    reduction_target: 'red',
-    cost: 'green',
-    area: 'blue',
-    timeline: 'yellow',
-    water_quality: 'purple',
-    pollutant_load: 'orange',
-    flow_rate: 'cyan',
-    percentage: 'indigo',
-    other: 'gray'
+  const getTypeClasses = (type: string) => {
+    const classes: Record<string, { border: string; bg: string; badge: string }> = {
+      reduction_target: { border: 'border-red-400', bg: 'bg-red-50', badge: 'text-red-700 bg-red-100' },
+      cost: { border: 'border-green-400', bg: 'bg-green-50', badge: 'text-green-700 bg-green-100' },
+      area: { border: 'border-blue-400', bg: 'bg-blue-50', badge: 'text-blue-700 bg-blue-100' },
+      timeline: { border: 'border-yellow-400', bg: 'bg-yellow-50', badge: 'text-yellow-700 bg-yellow-100' },
+      water_quality: { border: 'border-purple-400', bg: 'bg-purple-50', badge: 'text-purple-700 bg-purple-100' },
+      pollutant_load: { border: 'border-orange-400', bg: 'bg-orange-50', badge: 'text-orange-700 bg-orange-100' },
+      flow_rate: { border: 'border-cyan-400', bg: 'bg-cyan-50', badge: 'text-cyan-700 bg-cyan-100' },
+      percentage: { border: 'border-indigo-400', bg: 'bg-indigo-50', badge: 'text-indigo-700 bg-indigo-100' },
+      other: { border: 'border-gray-400', bg: 'bg-gray-50', badge: 'text-gray-700 bg-gray-100' }
+    };
+    return classes[type] || classes.other;
   };
 
   return (
@@ -64,7 +67,7 @@ export default function QuantitativeTab({ data }: QuantitativeTabProps) {
       </div>
 
       {Object.entries(dataByType).map(([type, typeData]) => {
-        const color = typeColors[type] || 'gray';
+        const classes = getTypeClasses(type);
         return (
           <div key={type} className="space-y-3">
             <h4 className="font-medium text-gray-800 border-b border-gray-200 pb-2">
@@ -74,7 +77,7 @@ export default function QuantitativeTab({ data }: QuantitativeTabProps) {
 
             <div className="space-y-4">
               {typeData.map((item) => (
-                <div key={item.id} className={`border-l-4 border-${color}-400 pl-4 py-4 bg-${color}-50 rounded-r-lg`}>
+                <div key={item.id} className={`border-l-4 ${classes.border} pl-4 py-4 ${classes.bg} rounded-r-lg`}>
                   <div className="space-y-3">
                     <div>
                       <h5 className="font-semibold text-gray-900 text-lg">
@@ -86,7 +89,7 @@ export default function QuantitativeTab({ data }: QuantitativeTabProps) {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                       <div>
                         <span className="font-medium text-gray-600">Type:</span>
-                        <span className={`ml-2 px-2 py-1 rounded text-${color}-700 bg-${color}-100`}>
+                        <span className={`ml-2 px-2 py-1 rounded ${classes.badge}`}>
                           {typeLabels[type] || type.replace(/_/g, ' ')}
                         </span>
                       </div>
@@ -98,10 +101,12 @@ export default function QuantitativeTab({ data }: QuantitativeTabProps) {
                         </span>
                       </div>
 
-                      <div>
-                        <span className="font-medium text-gray-600">Unit:</span>
-                        <span className="ml-2 text-gray-800">{item.unit || 'N/A'}</span>
-                      </div>
+                      {item.unit && (
+                        <div>
+                          <span className="font-medium text-gray-600">Unit:</span>
+                          <span className="ml-2 text-gray-800">{item.unit}</span>
+                        </div>
+                      )}
 
                       <div>
                         <span className="font-medium text-gray-600">Confidence:</span>
@@ -156,12 +161,6 @@ export default function QuantitativeTab({ data }: QuantitativeTabProps) {
                       </div>
                     )}
 
-                    <div className="bg-white rounded-lg p-3 border border-gray-200">
-                      <div className="text-xs text-gray-500">
-                        <span className="font-medium">Data ID:</span>
-                        <span className="ml-2 font-mono">{item.id}</span>
-                      </div>
-                    </div>
                   </div>
                 </div>
               ))}

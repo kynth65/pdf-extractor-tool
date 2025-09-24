@@ -37,11 +37,14 @@ export default function GeographicTab({ areas }: GeographicTabProps) {
     return aIndex - bIndex;
   });
 
-  const priorityColors: Record<string, string> = {
-    'High': 'red',
-    'Medium': 'yellow',
-    'Low': 'green',
-    'Not Specified': 'gray'
+  const getPriorityClasses = (priority: string) => {
+    const classes: Record<string, { border: string; bg: string; badge: string }> = {
+      'High': { border: 'border-red-400', bg: 'bg-red-50', badge: 'text-red-700 bg-red-100' },
+      'Medium': { border: 'border-yellow-400', bg: 'bg-yellow-50', badge: 'text-yellow-700 bg-yellow-100' },
+      'Low': { border: 'border-green-400', bg: 'bg-green-50', badge: 'text-green-700 bg-green-100' },
+      'Not Specified': { border: 'border-gray-400', bg: 'bg-gray-50', badge: 'text-gray-700 bg-gray-100' }
+    };
+    return classes[priority] || classes['Not Specified'];
   };
 
   return (
@@ -58,7 +61,7 @@ export default function GeographicTab({ areas }: GeographicTabProps) {
 
       {sortedPriorities.map((priority) => {
         const priorityAreas = areasByPriority[priority];
-        const color = priorityColors[priority] || 'gray';
+        const classes = getPriorityClasses(priority);
 
         return (
           <div key={priority} className="space-y-3">
@@ -69,17 +72,17 @@ export default function GeographicTab({ areas }: GeographicTabProps) {
 
             <div className="space-y-4">
               {priorityAreas.map((area) => (
-                <div key={area.id} className={`border-l-4 border-${color}-400 pl-4 py-4 bg-${color}-50 rounded-r-lg`}>
+                <div key={area.id} className={`border-l-4 ${classes.border} pl-4 py-4 ${classes.bg} rounded-r-lg`}>
                   <div className="space-y-3">
                     <div>
                       <h5 className="font-semibold text-gray-900 text-lg">{area.name}</h5>
                       <p className="text-gray-700 mt-1">{area.description}</p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
                       <div>
                         <span className="font-medium text-gray-600">Priority:</span>
-                        <span className={`ml-2 px-2 py-1 rounded text-${color}-700 bg-${color}-100`}>
+                        <span className={`ml-2 px-2 py-1 rounded ${classes.badge}`}>
                           {area.priorityLevel || 'Not Specified'}
                         </span>
                       </div>
@@ -99,13 +102,6 @@ export default function GeographicTab({ areas }: GeographicTabProps) {
                           </span>
                         </div>
                       )}
-
-                      <div>
-                        <span className="font-medium text-gray-600">Area ID:</span>
-                        <span className="ml-2 text-gray-500 font-mono text-xs">
-                          {area.id}
-                        </span>
-                      </div>
                     </div>
 
                     {area.watershedSubunit && (
