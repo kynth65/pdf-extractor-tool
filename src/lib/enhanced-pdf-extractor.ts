@@ -111,7 +111,7 @@ export class EnhancedPDFExtractor {
   }
 
   /**
-   * Determine which pages to process based on options - COMPREHENSIVE MODE for watershed docs
+   * Determine which pages to process based on options - COMPREHENSIVE MODE for agricultural docs
    */
   private static determinePagesToProcess(
     totalPages: number,
@@ -122,7 +122,7 @@ export class EnhancedPDFExtractor {
       return specificPages.filter(page => page >= 1 && page <= totalPages);
     }
 
-    // For watershed documents, we need ALL content for accurate extraction
+    // For agricultural documents, we need ALL content for accurate extraction
     // Only limit pages for extremely large documents (>100 pages)
     if (maxPages && maxPages < totalPages && totalPages > 100) {
       console.log(`⚠️ Large document (${totalPages} pages) - sampling strategy applied`);
@@ -159,7 +159,7 @@ export class EnhancedPDFExtractor {
     }
 
     // Process ALL pages for comprehensive extraction (this is the key change!)
-    console.log(`📄 Processing ALL ${totalPages} pages for comprehensive watershed data extraction`);
+    console.log(`📄 Processing ALL ${totalPages} pages for comprehensive agricultural data extraction`);
     return Array.from({ length: totalPages }, (_, i) => i + 1);
   }
 
@@ -270,7 +270,7 @@ export class EnhancedPDFExtractor {
   }
 
   /**
-   * Enhanced text preprocessing with NUMERICAL DATA PRESERVATION for watershed docs
+   * Enhanced text preprocessing with NUMERICAL DATA PRESERVATION for agricultural docs
    */
   private static enhancedPreprocessText(rawText: string): string {
     let processed = rawText;
@@ -294,7 +294,7 @@ export class EnhancedPDFExtractor {
     // Enhance numbered list detection
     processed = processed.replace(/^[\s]*(\d+)[\.\)]\s*/gm, '$1. ');
 
-    // Preserve table-like structures (important for watershed data)
+    // Preserve table-like structures (important for agricultural data)
     processed = this.preserveTableStructures(processed);
 
     // Preserve section headers (all caps lines that aren't too long)
@@ -320,12 +320,12 @@ export class EnhancedPDFExtractor {
   }
 
   /**
-   * Preserve numerical data patterns critical for watershed analysis
+   * Preserve numerical data patterns critical for agricultural analysis
    */
   private static preserveNumericalData(text: string): string {
     let processed = text;
 
-    // Preserve percentage values (critical for watershed targets)
+    // Preserve percentage values (critical for agricultural targets)
     processed = processed.replace(/(\d+(?:\.\d+)?)\s*%/g, ' $1% ');
 
     // Preserve dollar amounts (cost data)
@@ -348,7 +348,7 @@ export class EnhancedPDFExtractor {
   }
 
   /**
-   * Preserve table-like structures often found in watershed documents
+   * Preserve table-like structures often found in agricultural documents
    */
   private static preserveTableStructures(text: string): string {
     const lines = text.split('\n');

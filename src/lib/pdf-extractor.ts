@@ -178,7 +178,7 @@ export class PDFExtractor {
     let currentSection = 'introduction';
     let currentContent: string[] = [];
 
-    // Common section headers in watershed plans
+    // Common section headers in agricultural plans
     const sectionPatterns = [
       { key: 'executive_summary', patterns: /executive\s+summary|summary/i },
       { key: 'introduction', patterns: /introduction|background/i },
@@ -224,7 +224,7 @@ export class PDFExtractor {
   }
 
   /**
-   * Extract specific patterns commonly found in watershed documents
+   * Extract specific patterns commonly found in agricultural documents
    */
   static extractPatterns(text: string): {
     goals: string[];
@@ -301,7 +301,7 @@ export class PDFExtractor {
     }
 
     if (result.qualityMetrics.wordCount < 500) {
-      warnings.push('Document appears very short for a watershed plan');
+      warnings.push('Document appears very short for an agricultural plan');
       suggestions.push('Verify this is the complete document');
     }
 

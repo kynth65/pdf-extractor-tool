@@ -56,94 +56,95 @@ export default function OutreachTab({ activities }: OutreachTabProps) {
         const classes = getAudienceClasses(audience);
 
         return (
-          <div key={audience} className="space-y-3">
-            <h4 className="font-medium text-gray-800 border-b border-gray-200 pb-2">
-              {audience} Outreach
-              <span className="ml-2 text-sm text-gray-500">({audienceActivities.length})</span>
-            </h4>
+          <div key={audience} className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div className="bg-pink-600 text-white px-4 py-3">
+              <h4 className="font-semibold text-lg">
+                {audience} Outreach
+                <span className="ml-2 text-pink-200 text-sm">({audienceActivities.length})</span>
+              </h4>
+            </div>
 
-            <div className="space-y-4">
-              {audienceActivities.map((activity) => (
-                <div key={activity.id} className={`border-l-4 ${classes.border} pl-4 py-4 ${classes.bg} rounded-r-lg`}>
-                  <div className="space-y-3">
-                    <div>
-                      <h5 className="font-semibold text-gray-900 text-lg">{activity.activity}</h5>
-                      <p className="text-gray-700 mt-1">{activity.description}</p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
-                      <div>
-                        <span className="font-medium text-gray-600">Target Audience:</span>
-                        <span className={`ml-2 px-2 py-1 rounded ${classes.badge}`}>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-pink-50 border-b border-pink-200">
+                  <tr>
+                    <th className="text-left py-3 px-4 font-medium text-pink-900 text-sm w-1/3">Activity</th>
+                    <th className="text-left py-3 px-4 font-medium text-pink-900 text-sm w-1/6">Target Audience</th>
+                    <th className="text-left py-3 px-4 font-medium text-pink-900 text-sm w-1/6">Timeline</th>
+                    <th className="text-left py-3 px-4 font-medium text-pink-900 text-sm w-1/6">Methods</th>
+                    <th className="text-left py-3 px-4 font-medium text-pink-900 text-sm w-1/12">Confidence</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {audienceActivities.map((activity, index) => (
+                    <tr key={activity.id} className={`border-b border-gray-200 hover:bg-pink-25 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
+                      <td className="py-4 px-4 align-top">
+                        <h5 className="font-semibold text-gray-900 text-sm mb-1">{activity.activity}</h5>
+                        {activity.description && (
+                          <p className="text-gray-700 text-sm leading-relaxed mb-2">{activity.description}</p>
+                        )}
+                        <div className="space-y-1">
+                          {activity.responsibleParty && (
+                            <div className="text-xs text-gray-600">
+                              <span className="font-medium">Responsible:</span> {activity.responsibleParty}
+                            </div>
+                          )}
+                          {activity.deliverables && Array.isArray(activity.deliverables) && activity.deliverables.length > 0 && (
+                            <div className="text-xs text-gray-600">
+                              <span className="font-medium">Deliverables:</span>
+                              <div className="mt-1 space-y-0.5">
+                                {activity.deliverables.slice(0, 2).map((deliverable, idx) => (
+                                  <div key={idx} className="ml-2">• {deliverable}</div>
+                                ))}
+                                {activity.deliverables.length > 2 && (
+                                  <div className="ml-2 text-gray-500">+{activity.deliverables.length - 2} more</div>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                          {activity.metrics && Array.isArray(activity.metrics) && activity.metrics.length > 0 && (
+                            <div className="text-xs text-gray-600">
+                              <span className="font-medium">Metrics:</span> {activity.metrics.slice(0, 2).join(', ')}
+                              {activity.metrics.length > 2 && ` +${activity.metrics.length - 2} more`}
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        <span className={`px-2 py-1 rounded text-xs font-medium ${classes.badge}`}>
                           {activity.targetAudience || 'General Public'}
                         </span>
-                      </div>
-
-                      <div>
-                        <span className="font-medium text-gray-600">Confidence:</span>
-                        <span className="ml-2 text-gray-800">
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        <span className="text-gray-800 text-sm">
+                          {activity.timeline || 'Not Specified'}
+                        </span>
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        {activity.methods && Array.isArray(activity.methods) && activity.methods.length > 0 ? (
+                          <div className="space-y-1">
+                            {activity.methods.slice(0, 3).map((method, idx) => (
+                              <div key={idx} className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded inline-block mr-1 mb-1">
+                                {method}
+                              </div>
+                            ))}
+                            {activity.methods.length > 3 && (
+                              <div className="text-xs text-gray-500">+{activity.methods.length - 3} more</div>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-gray-400 text-sm">Not Specified</span>
+                        )}
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        <span className="text-gray-800 font-medium">
                           {Math.round(activity.confidence * 100)}%
                         </span>
-                      </div>
-
-                      {activity.timeline && (
-                        <div>
-                          <span className="font-medium text-gray-600">Timeline:</span>
-                          <span className="ml-2 text-gray-800">{activity.timeline}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    {activity.responsibleParty && (
-                      <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <h6 className="font-medium text-gray-800 mb-1">Responsible Party</h6>
-                        <p className="text-sm text-gray-700">{activity.responsibleParty}</p>
-                      </div>
-                    )}
-
-                    {activity.methods && Array.isArray(activity.methods) && activity.methods.length > 0 && (
-                      <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <h6 className="font-medium text-gray-800 mb-2">Methods</h6>
-                        <div className="flex flex-wrap gap-1">
-                          {activity.methods.map((method, index) => (
-                            <span key={index} className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded">
-                              {method}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {activity.deliverables && Array.isArray(activity.deliverables) && activity.deliverables.length > 0 && (
-                      <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <h6 className="font-medium text-gray-800 mb-2">Deliverables</h6>
-                        <ul className="text-sm text-gray-700 space-y-1">
-                          {activity.deliverables.map((deliverable, index) => (
-                            <li key={index} className="flex items-start gap-2">
-                              <span className="text-gray-400 mt-1">•</span>
-                              <span>{deliverable}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    {activity.metrics && Array.isArray(activity.metrics) && activity.metrics.length > 0 && (
-                      <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <h6 className="font-medium text-gray-800 mb-2">Success Metrics</h6>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
-                          {activity.metrics.map((metric, index) => (
-                            <div key={index} className="flex items-center gap-2">
-                              <span className="w-2 h-2 bg-green-400 rounded-full"></span>
-                              <span className="text-gray-700">{metric}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         );

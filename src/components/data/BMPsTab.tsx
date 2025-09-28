@@ -65,93 +65,81 @@ export default function BMPsTab({ bmps }: BMPsTabProps) {
       {Object.entries(bmpsByCategory).map(([category, categoryBMPs]) => {
         const classes = getCategoryClasses(category);
         return (
-          <div key={category} className="space-y-3">
-            <h4 className="font-medium text-gray-800 border-b border-gray-200 pb-2">
-              {categoryLabels[category] ||
-                category
-                  .replace(/_/g, " ")
-                  .replace(/\b\w/g, (l) => l.toUpperCase())}
-              <span className="ml-2 text-sm text-gray-500">
-                ({categoryBMPs.length})
-              </span>
-            </h4>
+          <div key={category} className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div className="bg-green-600 text-white px-4 py-3">
+              <h4 className="font-semibold text-lg">
+                {categoryLabels[category] ||
+                  category
+                    .replace(/_/g, " ")
+                    .replace(/\b\w/g, (l) => l.toUpperCase())}
+                <span className="ml-2 text-green-200 text-sm">
+                  ({categoryBMPs.length})
+                </span>
+              </h4>
+            </div>
 
-            <div className="space-y-4">
-              {categoryBMPs.map((bmp) => (
-                <div
-                  key={bmp.id}
-                  className={`border-l-4 ${classes.border} pl-4 py-4 ${classes.bg} rounded-r-lg`}
-                >
-                  <div className="space-y-3">
-                    <div>
-                      <h5 className="font-semibold text-gray-900 text-lg">
-                        {bmp.name}
-                      </h5>
-                      <p className="text-gray-700 mt-1">{bmp.description}</p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
-                      <div>
-                        <span className="font-medium text-gray-600">
-                          Category:
-                        </span>
-                        <span
-                          className={`ml-2 px-2 py-1 rounded ${classes.badge}`}
-                        >
-                          {categoryLabels[category] ||
-                            category.replace(/_/g, " ")}
-                        </span>
-                      </div>
-
-                      <div>
-                        <span className="font-medium text-gray-600">
-                          Confidence:
-                        </span>
-                        <span className="ml-2 text-gray-800">
-                          {Math.round(bmp.confidence * 100)}%
-                        </span>
-                      </div>
-
-                      {bmp.implementation?.cost && (
-                        <div>
-                          <span className="font-medium text-gray-600">
-                            Cost:
-                          </span>
-                          <span className="ml-2 text-green-600 font-semibold">
-                            ${bmp.implementation.cost.toLocaleString()}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-
-                    {bmp.effectiveness &&
-                      Object.keys(bmp.effectiveness).length > 0 && (
-                        <div className="bg-white rounded-lg p-3 border border-gray-200">
-                          <h6 className="font-medium text-gray-800 mb-2">
-                            Effectiveness Metrics
-                          </h6>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-                            {Object.entries(bmp.effectiveness).map(
-                              ([metric, value]) => (
-                                <div key={metric}>
-                                  <span className="font-medium text-gray-600">
-                                    {metric
-                                      .replace(/_/g, " ")
-                                      .replace(/\b\w/g, (l) => l.toUpperCase())}
-                                    :
-                                  </span>
-                                  <span className="ml-2 text-gray-800">
-                                    {value}
-                                  </span>
-                                </div>
-                              )
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-green-50 border-b border-green-200">
+                  <tr>
+                    <th className="text-left py-3 px-4 font-medium text-green-900 text-sm w-1/4">Name</th>
+                    <th className="text-left py-3 px-4 font-medium text-green-900 text-sm w-2/5">Description</th>
+                    <th className="text-left py-3 px-4 font-medium text-green-900 text-sm w-1/6">Category</th>
+                    <th className="text-left py-3 px-4 font-medium text-green-900 text-sm w-1/12">Confidence</th>
+                    <th className="text-left py-3 px-4 font-medium text-green-900 text-sm w-1/6">Cost</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {categoryBMPs.map((bmp, index) => (
+                    <tr key={bmp.id} className={`border-b border-gray-200 hover:bg-green-25 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
+                      <td className="py-4 px-4 align-top">
+                        <h5 className="font-semibold text-gray-900 text-sm">
+                          {bmp.name}
+                        </h5>
+                        {bmp.effectiveness && Object.keys(bmp.effectiveness).length > 0 && (
+                          <div className="mt-2 space-y-1">
+                            {Object.entries(bmp.effectiveness).slice(0, 2).map(([metric, value]) => (
+                              <div key={metric} className="text-xs text-gray-600">
+                                <span className="font-medium">
+                                  {metric.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())}:
+                                </span>
+                                <span className="ml-1">{value}</span>
+                              </div>
+                            ))}
+                            {Object.keys(bmp.effectiveness).length > 2 && (
+                              <div className="text-xs text-gray-500">
+                                +{Object.keys(bmp.effectiveness).length - 2} more metrics
+                              </div>
                             )}
                           </div>
-                        </div>
-                      )}
-                  </div>
-                </div>
-              ))}
+                        )}
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        <p className="text-gray-700 text-sm leading-relaxed">{bmp.description}</p>
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        <span className={`px-2 py-1 rounded text-xs font-medium ${classes.badge}`}>
+                          {categoryLabels[category] || category.replace(/_/g, " ")}
+                        </span>
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        <span className="text-gray-800 font-medium">
+                          {Math.round(bmp.confidence * 100)}%
+                        </span>
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        {bmp.implementation?.cost ? (
+                          <span className="text-green-600 font-semibold text-sm">
+                            ${bmp.implementation.cost.toLocaleString()}
+                          </span>
+                        ) : (
+                          <span className="text-gray-400 text-sm">N/A</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         );

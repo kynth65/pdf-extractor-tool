@@ -28,7 +28,7 @@ export interface QualityMetrics {
   avgWordsPerPage?: number;
 }
 
-// Watershed Data Types
+// Agricultural Data Types
 export interface WatershedGoal {
   id: string;
   text: string;

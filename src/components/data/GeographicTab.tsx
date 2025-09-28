@@ -64,113 +64,109 @@ export default function GeographicTab({ areas }: GeographicTabProps) {
         const classes = getPriorityClasses(priority);
 
         return (
-          <div key={priority} className="space-y-3">
-            <h4 className="font-medium text-gray-800 border-b border-gray-200 pb-2">
-              {priority} Priority Areas
-              <span className="ml-2 text-sm text-gray-500">({priorityAreas.length})</span>
-            </h4>
+          <div key={priority} className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div className="bg-cyan-600 text-white px-4 py-3">
+              <h4 className="font-semibold text-lg">
+                {priority} Priority Areas
+                <span className="ml-2 text-cyan-200 text-sm">({priorityAreas.length})</span>
+              </h4>
+            </div>
 
-            <div className="space-y-4">
-              {priorityAreas.map((area) => (
-                <div key={area.id} className={`border-l-4 ${classes.border} pl-4 py-4 ${classes.bg} rounded-r-lg`}>
-                  <div className="space-y-3">
-                    <div>
-                      <h5 className="font-semibold text-gray-900 text-lg">{area.name}</h5>
-                      <p className="text-gray-700 mt-1">{area.description}</p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
-                      <div>
-                        <span className="font-medium text-gray-600">Priority:</span>
-                        <span className={`ml-2 px-2 py-1 rounded ${classes.badge}`}>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-cyan-50 border-b border-cyan-200">
+                  <tr>
+                    <th className="text-left py-3 px-4 font-medium text-cyan-900 text-sm w-1/4">Area Name</th>
+                    <th className="text-left py-3 px-4 font-medium text-cyan-900 text-sm w-1/6">Priority</th>
+                    <th className="text-left py-3 px-4 font-medium text-cyan-900 text-sm w-1/6">Size</th>
+                    <th className="text-left py-3 px-4 font-medium text-cyan-900 text-sm w-1/6">Coordinates</th>
+                    <th className="text-left py-3 px-4 font-medium text-cyan-900 text-sm w-1/6">Land Use</th>
+                    <th className="text-left py-3 px-4 font-medium text-cyan-900 text-sm w-1/12">Confidence</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {priorityAreas.map((area, index) => (
+                    <tr key={area.id} className={`border-b border-gray-200 hover:bg-cyan-25 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
+                      <td className="py-4 px-4 align-top">
+                        <h5 className="font-semibold text-gray-900 text-sm mb-1">{area.name}</h5>
+                        {area.description && (
+                          <p className="text-gray-700 text-sm leading-relaxed mb-1">{area.description}</p>
+                        )}
+                        <div className="space-y-1">
+                          {area.watershedSubunit && (
+                            <div className="text-xs text-gray-600">
+                              <span className="font-medium">Subarea:</span> {area.watershedSubunit}
+                            </div>
+                          )}
+                          {area.ownership && (
+                            <div className="text-xs text-gray-600">
+                              <span className="font-medium">Ownership:</span> {area.ownership}
+                            </div>
+                          )}
+                          {area.boundaries && area.boundaries.length > 0 && (
+                            <div className="text-xs text-gray-600">
+                              <span className="font-medium">Boundaries:</span> {area.boundaries.length} defined
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        <span className={`px-2 py-1 rounded text-xs font-medium ${classes.badge}`}>
                           {area.priorityLevel || 'Not Specified'}
                         </span>
-                      </div>
-
-                      <div>
-                        <span className="font-medium text-gray-600">Confidence:</span>
-                        <span className="ml-2 text-gray-800">
-                          {Math.round(area.confidence * 100)}%
-                        </span>
-                      </div>
-
-                      {area.areaSize && (
-                        <div>
-                          <span className="font-medium text-gray-600">Area Size:</span>
-                          <span className="ml-2 text-gray-800 font-semibold">
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        {area.areaSize ? (
+                          <span className="text-gray-800 font-semibold text-sm">
                             {area.areaSize} {area.areaUnit || 'units'}
                           </span>
-                        </div>
-                      )}
-                    </div>
-
-                    {area.watershedSubunit && (
-                      <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <h6 className="font-medium text-gray-800 mb-1">Watershed Subunit</h6>
-                        <p className="text-sm text-gray-700">{area.watershedSubunit}</p>
-                      </div>
-                    )}
-
-                    {area.coordinates && (
-                      <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <h6 className="font-medium text-gray-800 mb-2">Coordinates</h6>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-                          {area.coordinates.latitude && (
-                            <div>
-                              <span className="font-medium text-gray-600">Latitude:</span>
-                              <span className="ml-2 text-gray-800 font-mono">
-                                {area.coordinates.latitude}°
-                              </span>
-                            </div>
-                          )}
-                          {area.coordinates.longitude && (
-                            <div>
-                              <span className="font-medium text-gray-600">Longitude:</span>
-                              <span className="ml-2 text-gray-800 font-mono">
-                                {area.coordinates.longitude}°
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                    {area.boundaries && area.boundaries.length > 0 && (
-                      <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <h6 className="font-medium text-gray-800 mb-2">Boundaries</h6>
-                        <div className="space-y-1">
-                          {area.boundaries.map((boundary, index) => (
-                            <div key={index} className="text-sm text-gray-700">
-                              <span className="font-medium text-gray-600">{boundary.type}:</span>
-                              <span className="ml-2">{boundary.description}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {area.landUse && area.landUse.length > 0 && (
-                      <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <h6 className="font-medium text-gray-800 mb-2">Land Use</h6>
-                        <div className="flex flex-wrap gap-1">
-                          {area.landUse.map((use, index) => (
-                            <span key={index} className="text-xs bg-cyan-100 text-cyan-700 px-2 py-1 rounded">
-                              {use}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {area.ownership && (
-                      <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <h6 className="font-medium text-gray-800 mb-1">Ownership</h6>
-                        <p className="text-sm text-gray-700">{area.ownership}</p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
+                        ) : (
+                          <span className="text-gray-400 text-sm">Not Specified</span>
+                        )}
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        {area.coordinates ? (
+                          <div className="space-y-1">
+                            {area.coordinates.latitude && (
+                              <div className="text-xs text-gray-800 font-mono">
+                                Lat: {area.coordinates.latitude}°
+                              </div>
+                            )}
+                            {area.coordinates.longitude && (
+                              <div className="text-xs text-gray-800 font-mono">
+                                Lng: {area.coordinates.longitude}°
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-gray-400 text-sm">Not Available</span>
+                        )}
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        {area.landUse && area.landUse.length > 0 ? (
+                          <div className="space-y-1">
+                            {area.landUse.slice(0, 3).map((use, idx) => (
+                              <div key={idx} className="text-xs bg-cyan-100 text-cyan-700 px-2 py-1 rounded inline-block mr-1 mb-1">
+                                {use}
+                              </div>
+                            ))}
+                            {area.landUse.length > 3 && (
+                              <div className="text-xs text-gray-500">+{area.landUse.length - 3} more</div>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-gray-400 text-sm">Not Specified</span>
+                        )}
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        <span className="text-gray-800 font-medium">
+                          {Math.round(area.confidence * 100)}%
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         );

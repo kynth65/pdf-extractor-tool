@@ -74,7 +74,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     // Extract PDF content with enhanced extractor and error handling
     let pdfExtraction: PDFExtractionResult;
     try {
-      // Use enhanced extractor with comprehensive extraction for watershed documents
+      // Use enhanced extractor with comprehensive extraction for agricultural documents
       pdfExtraction = await EnhancedPDFExtractor.extractFromFile(file, {
         maxPages: file.size > 30 * 1024 * 1024 ? 50 : undefined, // Only limit for extremely large files (30MB+)
         preserveStructure: true
@@ -137,7 +137,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       console.log("📝 API ROUTE - PDF text length:", pdfExtraction.processedText.length);
       console.log("📄 API ROUTE - Number of pages:", pdfExtraction.pageTexts?.length || 0);
 
-      aiExtraction = await aiProcessor.extractWatershedData(
+      aiExtraction = await aiProcessor.extractAgriculturalData(
         pdfExtraction.processedText,
         sections,
         pdfExtraction.pageTexts
@@ -324,7 +324,7 @@ function calculateOverallQuality(
   }
 
   if (aiExtraction.goals.length === 0) {
-    recommendations.push('No goals found - verify document contains watershed objectives');
+    recommendations.push('No goals found - verify document contains agricultural objectives');
   }
 
   if (aiExtraction.bmps.length === 0) {

@@ -69,101 +69,75 @@ export default function QuantitativeTab({ data }: QuantitativeTabProps) {
       {Object.entries(dataByType).map(([type, typeData]) => {
         const classes = getTypeClasses(type);
         return (
-          <div key={type} className="space-y-3">
-            <h4 className="font-medium text-gray-800 border-b border-gray-200 pb-2">
-              {typeLabels[type] || type.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
-              <span className="ml-2 text-sm text-gray-500">({typeData.length})</span>
-            </h4>
+          <div key={type} className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div className="bg-purple-600 text-white px-4 py-3">
+              <h4 className="font-semibold text-lg">
+                {typeLabels[type] || type.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                <span className="ml-2 text-purple-200 text-sm">({typeData.length})</span>
+              </h4>
+            </div>
 
-            <div className="space-y-4">
-              {typeData.map((item) => (
-                <div key={item.id} className={`border-l-4 ${classes.border} pl-4 py-4 ${classes.bg} rounded-r-lg`}>
-                  <div className="space-y-3">
-                    <div>
-                      <h5 className="font-semibold text-gray-900 text-lg">
-                        {item.value} {item.unit}
-                      </h5>
-                      <p className="text-gray-700 mt-1">{item.description}</p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-                      <div>
-                        <span className="font-medium text-gray-600">Type:</span>
-                        <span className={`ml-2 px-2 py-1 rounded ${classes.badge}`}>
-                          {typeLabels[type] || type.replace(/_/g, ' ')}
-                        </span>
-                      </div>
-
-                      <div>
-                        <span className="font-medium text-gray-600">Value:</span>
-                        <span className="ml-2 text-gray-800 font-semibold">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-purple-50 border-b border-purple-200">
+                  <tr>
+                    <th className="text-left py-3 px-4 font-medium text-purple-900 text-sm w-1/5">Value</th>
+                    <th className="text-left py-3 px-4 font-medium text-purple-900 text-sm w-1/6">Unit</th>
+                    <th className="text-left py-3 px-4 font-medium text-purple-900 text-sm w-2/5">Description/Context</th>
+                    <th className="text-left py-3 px-4 font-medium text-purple-900 text-sm w-1/6">Type</th>
+                    <th className="text-left py-3 px-4 font-medium text-purple-900 text-sm w-1/12">Confidence</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {typeData.map((item, index) => (
+                    <tr key={item.id} className={`border-b border-gray-200 hover:bg-purple-25 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
+                      <td className="py-4 px-4 align-top">
+                        <span className="font-semibold text-gray-900 text-lg">
                           {typeof item.value === 'number' ? item.value.toLocaleString() : item.value}
                         </span>
-                      </div>
-
-                      {item.unit && (
-                        <div>
-                          <span className="font-medium text-gray-600">Unit:</span>
-                          <span className="ml-2 text-gray-800">{item.unit}</span>
+                        {item.uncertaintyRange && (
+                          <div className="mt-1 text-xs text-gray-600">
+                            Range: {item.uncertaintyRange.min}—{item.uncertaintyRange.max}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        <span className="text-gray-800 font-medium">{item.unit}</span>
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        <div className="space-y-2">
+                          {item.description && (
+                            <p className="text-gray-700 text-sm leading-relaxed">{item.description}</p>
+                          )}
+                          {item.context && (
+                            <p className="text-gray-600 text-sm leading-relaxed">{item.context}</p>
+                          )}
+                          {item.source && (
+                            <div className="text-xs text-gray-500">
+                              <span className="font-medium">Source:</span> {item.source}
+                            </div>
+                          )}
+                          {item.methodology && (
+                            <div className="text-xs text-gray-500">
+                              <span className="font-medium">Method:</span> {item.methodology}
+                            </div>
+                          )}
                         </div>
-                      )}
-
-                      <div>
-                        <span className="font-medium text-gray-600">Confidence:</span>
-                        <span className="ml-2 text-gray-800">
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        <span className={`px-2 py-1 rounded text-xs font-medium ${classes.badge}`}>
+                          {typeLabels[type] || type.replace(/_/g, ' ')}
+                        </span>
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        <span className="text-gray-800 font-medium">
                           {Math.round(item.confidence * 100)}%
                         </span>
-                      </div>
-                    </div>
-
-                    {item.source && (
-                      <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <h6 className="font-medium text-gray-800 mb-1">Source</h6>
-                        <p className="text-sm text-gray-700">{item.source}</p>
-                      </div>
-                    )}
-
-                    {item.context && (
-                      <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <h6 className="font-medium text-gray-800 mb-1">Context</h6>
-                        <p className="text-sm text-gray-700">{item.context}</p>
-                      </div>
-                    )}
-
-                    {item.methodology && (
-                      <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <h6 className="font-medium text-gray-800 mb-1">Methodology</h6>
-                        <p className="text-sm text-gray-700">{item.methodology}</p>
-                      </div>
-                    )}
-
-                    {item.uncertaintyRange && (
-                      <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <h6 className="font-medium text-gray-800 mb-2">Uncertainty Range</h6>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-                          {item.uncertaintyRange.min !== undefined && (
-                            <div>
-                              <span className="font-medium text-gray-600">Minimum:</span>
-                              <span className="ml-2 text-gray-800">
-                                {item.uncertaintyRange.min} {item.unit}
-                              </span>
-                            </div>
-                          )}
-                          {item.uncertaintyRange.max !== undefined && (
-                            <div>
-                              <span className="font-medium text-gray-600">Maximum:</span>
-                              <span className="ml-2 text-gray-800">
-                                {item.uncertaintyRange.max} {item.unit}
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                  </div>
-                </div>
-              ))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         );

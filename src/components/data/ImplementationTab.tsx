@@ -65,75 +65,81 @@ export default function ImplementationTab({ activities }: ImplementationTabProps
         const classes = getTimelineClasses(timeline);
 
         return (
-          <div key={timeline} className="space-y-3">
-            <h4 className="font-medium text-gray-800 border-b border-gray-200 pb-2">
-              {timeline} Activities
-              <span className="ml-2 text-sm text-gray-500">({timelineActivities.length})</span>
-            </h4>
+          <div key={timeline} className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div className="bg-orange-600 text-white px-4 py-3">
+              <h4 className="font-semibold text-lg">
+                {timeline} Activities
+                <span className="ml-2 text-orange-200 text-sm">({timelineActivities.length})</span>
+              </h4>
+            </div>
 
-            <div className="space-y-4">
-              {timelineActivities.map((activity) => (
-                <div key={activity.id} className={`border-l-4 ${classes.border} pl-4 py-4 ${classes.bg} rounded-r-lg`}>
-                  <div className="space-y-3">
-                    <div>
-                      <h5 className="font-semibold text-gray-900 text-lg">{activity.activity}</h5>
-                      <p className="text-gray-700 mt-1">{activity.description}</p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
-                      <div>
-                        <span className="font-medium text-gray-600">Timeline:</span>
-                        <span className={`ml-2 px-2 py-1 rounded ${classes.badge}`}>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-orange-50 border-b border-orange-200">
+                  <tr>
+                    <th className="text-left py-3 px-4 font-medium text-orange-900 text-sm w-2/5">Activity</th>
+                    <th className="text-left py-3 px-4 font-medium text-orange-900 text-sm w-1/6">Timeline</th>
+                    <th className="text-left py-3 px-4 font-medium text-orange-900 text-sm w-1/6">Responsible Party</th>
+                    <th className="text-left py-3 px-4 font-medium text-orange-900 text-sm w-1/12">Confidence</th>
+                    <th className="text-left py-3 px-4 font-medium text-orange-900 text-sm w-1/6">Cost</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {timelineActivities.map((activity, index) => (
+                    <tr key={activity.id} className={`border-b border-gray-200 hover:bg-orange-25 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
+                      <td className="py-4 px-4 align-top">
+                        <h5 className="font-semibold text-gray-900 text-sm mb-1">{activity.activity}</h5>
+                        {activity.description && (
+                          <p className="text-gray-700 text-sm leading-relaxed mb-2">{activity.description}</p>
+                        )}
+                        <div className="space-y-1">
+                          {activity.measurementCriteria && (
+                            <div className="text-xs text-gray-600">
+                              <span className="font-medium">Criteria:</span> {activity.measurementCriteria}
+                            </div>
+                          )}
+                          {activity.relatedGoals && activity.relatedGoals.length > 0 && (
+                            <div className="text-xs">
+                              <span className="font-medium text-gray-600">Related Goals:</span>
+                              <div className="flex flex-wrap gap-1 mt-1">
+                                {activity.relatedGoals.map((goalId) => (
+                                  <span key={goalId} className="text-xs bg-blue-100 text-blue-700 px-1 py-0.5 rounded">
+                                    {goalId}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        <span className={`px-2 py-1 rounded text-xs font-medium ${classes.badge}`}>
                           {activity.timeline || 'Not Specified'}
                         </span>
-                      </div>
-
-                      <div>
-                        <span className="font-medium text-gray-600">Confidence:</span>
-                        <span className="ml-2 text-gray-800">
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        <span className="text-gray-800 text-sm">
+                          {activity.responsibleParty || 'Not Specified'}
+                        </span>
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        <span className="text-gray-800 font-medium">
                           {Math.round(activity.confidence * 100)}%
                         </span>
-                      </div>
-
-                      {activity.cost && (
-                        <div>
-                          <span className="font-medium text-gray-600">Cost:</span>
-                          <span className="ml-2 text-green-600 font-semibold">
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        {activity.cost ? (
+                          <span className="text-green-600 font-semibold text-sm">
                             ${activity.cost.toLocaleString()}
                           </span>
-                        </div>
-                      )}
-                    </div>
-
-                    {activity.responsibleParty && (
-                      <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <h6 className="font-medium text-gray-800 mb-1">Responsible Party</h6>
-                        <p className="text-sm text-gray-700">{activity.responsibleParty}</p>
-                      </div>
-                    )}
-
-                    {activity.measurementCriteria && (
-                      <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <h6 className="font-medium text-gray-800 mb-2">Measurement Criteria</h6>
-                        <p className="text-sm text-gray-700">{activity.measurementCriteria}</p>
-                      </div>
-                    )}
-
-                    {activity.relatedGoals && activity.relatedGoals.length > 0 && (
-                      <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <h6 className="font-medium text-gray-800 mb-2">Related Goals</h6>
-                        <div className="flex flex-wrap gap-1">
-                          {activity.relatedGoals.map((goalId) => (
-                            <span key={goalId} className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
-                              {goalId}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
+                        ) : (
+                          <span className="text-gray-400 text-sm">N/A</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         );

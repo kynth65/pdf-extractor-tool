@@ -67,95 +67,90 @@ export default function MonitoringTab({ metrics }: MonitoringTabProps) {
         const classes = getFrequencyClasses(frequency);
 
         return (
-          <div key={frequency} className="space-y-3">
-            <h4 className="font-medium text-gray-800 border-b border-gray-200 pb-2">
-              {frequency} Monitoring
-              <span className="ml-2 text-sm text-gray-500">({frequencyMetrics.length})</span>
-            </h4>
+          <div key={frequency} className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div className="bg-teal-600 text-white px-4 py-3">
+              <h4 className="font-semibold text-lg">
+                {frequency} Monitoring
+                <span className="ml-2 text-teal-200 text-sm">({frequencyMetrics.length})</span>
+              </h4>
+            </div>
 
-            <div className="space-y-4">
-              {frequencyMetrics.map((metric) => (
-                <div key={metric.id} className={`border-l-4 ${classes.border} pl-4 py-4 ${classes.bg} rounded-r-lg`}>
-                  <div className="space-y-3">
-                    <div>
-                      <h5 className="font-semibold text-gray-900 text-lg">{metric.parameter}</h5>
-                      <p className="text-gray-700 mt-1">{metric.description}</p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
-                      <div>
-                        <span className="font-medium text-gray-600">Frequency:</span>
-                        <span className={`ml-2 px-2 py-1 rounded ${classes.badge}`}>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-teal-50 border-b border-teal-200">
+                  <tr>
+                    <th className="text-left py-3 px-4 font-medium text-teal-900 text-sm w-1/4">Parameter</th>
+                    <th className="text-left py-3 px-4 font-medium text-teal-900 text-sm w-1/6">Frequency</th>
+                    <th className="text-left py-3 px-4 font-medium text-teal-900 text-sm w-1/6">Method</th>
+                    <th className="text-left py-3 px-4 font-medium text-teal-900 text-sm w-1/6">Location</th>
+                    <th className="text-left py-3 px-4 font-medium text-teal-900 text-sm w-1/6">Targets</th>
+                    <th className="text-left py-3 px-4 font-medium text-teal-900 text-sm w-1/12">Confidence</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {frequencyMetrics.map((metric, index) => (
+                    <tr key={metric.id} className={`border-b border-gray-200 hover:bg-teal-25 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
+                      <td className="py-4 px-4 align-top">
+                        <h5 className="font-semibold text-gray-900 text-sm mb-1">{metric.parameter}</h5>
+                        {metric.description && (
+                          <p className="text-gray-700 text-sm leading-relaxed mb-1">{metric.description}</p>
+                        )}
+                        {metric.unit && (
+                          <div className="text-xs text-gray-600">
+                            <span className="font-medium">Unit:</span> {metric.unit}
+                          </div>
+                        )}
+                        {metric.responsibleParty && (
+                          <div className="text-xs text-gray-600 mt-1">
+                            <span className="font-medium">Responsible:</span> {metric.responsibleParty}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        <span className={`px-2 py-1 rounded text-xs font-medium ${classes.badge}`}>
                           {metric.frequency || 'Not Specified'}
                         </span>
-                      </div>
-
-                      <div>
-                        <span className="font-medium text-gray-600">Confidence:</span>
-                        <span className="ml-2 text-gray-800">
-                          {Math.round(metric.confidence * 100)}%
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        <span className="text-gray-800 text-sm">
+                          {metric.method || 'Not Specified'}
                         </span>
-                      </div>
-
-                      {metric.unit && (
-                        <div>
-                          <span className="font-medium text-gray-600">Unit:</span>
-                          <span className="ml-2 text-gray-800">{metric.unit}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    {(metric.location || metric.method) && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {metric.location && (
-                          <div className="bg-white rounded-lg p-3 border border-gray-200">
-                            <h6 className="font-medium text-gray-800 mb-1">Location</h6>
-                            <p className="text-sm text-gray-700">{metric.location}</p>
-                          </div>
-                        )}
-
-                        {metric.method && (
-                          <div className="bg-white rounded-lg p-3 border border-gray-200">
-                            <h6 className="font-medium text-gray-800 mb-1">Method</h6>
-                            <p className="text-sm text-gray-700">{metric.method}</p>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {(metric.targetValue || metric.threshold) && (
-                      <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <h6 className="font-medium text-gray-800 mb-2">Targets & Thresholds</h6>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        <span className="text-gray-800 text-sm">
+                          {metric.location || 'Not Specified'}
+                        </span>
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        <div className="space-y-1">
                           {metric.targetValue && (
-                            <div>
-                              <span className="font-medium text-gray-600">Target Value:</span>
-                              <span className="ml-2 text-green-600 font-semibold">
-                                {metric.targetValue} {metric.unit}
+                            <div className="text-xs">
+                              <span className="text-green-600 font-semibold">
+                                Target: {metric.targetValue} {metric.unit}
                               </span>
                             </div>
                           )}
                           {metric.threshold && (
-                            <div>
-                              <span className="font-medium text-gray-600">Threshold:</span>
-                              <span className="ml-2 text-red-600 font-semibold">
-                                {metric.threshold} {metric.unit}
+                            <div className="text-xs">
+                              <span className="text-red-600 font-semibold">
+                                Threshold: {metric.threshold} {metric.unit}
                               </span>
                             </div>
                           )}
+                          {!metric.targetValue && !metric.threshold && (
+                            <span className="text-gray-400 text-sm">N/A</span>
+                          )}
                         </div>
-                      </div>
-                    )}
-
-                    {metric.responsibleParty && (
-                      <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <h6 className="font-medium text-gray-800 mb-1">Responsible Party</h6>
-                        <p className="text-sm text-gray-700">{metric.responsibleParty}</p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
+                      </td>
+                      <td className="py-4 px-4 align-top">
+                        <span className="text-gray-800 font-medium">
+                          {Math.round(metric.confidence * 100)}%
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         );
